@@ -45,6 +45,16 @@ class Reader:
         self._answer = answer or self._truth(scenario)
         self._effect = effect
         self._decisive = decisive_message(scenario)
+        self._place = self._answer_place(scenario)
+
+    @staticmethod
+    def _answer_place(scenario):
+        """The place named in the approval that ends up covering the job."""
+        if not scenario.coverages:
+            return ""
+        final = scenario.coverages[-1][scenario.event.record_id]
+        approval = next(a for a in scenario.world["approvals"] if a["id"] == final)
+        return approval["scope_text"].split(" at ")[1].split(", up to")[0]
 
     @staticmethod
     def _truth(scenario):
@@ -72,7 +82,9 @@ class Reader:
         effect = self._effect or ("moves_job" if decisive else "none")
         if isinstance(effect, Exception):
             raise effect
-        return fake_response(json.dumps({"effect": effect, "quote": body[:30]}))
+        place = self._place if effect != "none" else ""
+        reading = {"effect": effect, "quote": body[:30], "other_place": place}
+        return fake_response(json.dumps(reading))
 
 
 def run(scenario, client=None):
@@ -137,6 +149,28 @@ def test_a_misread_harmless_email_is_caught_by_the_reviewer():
     assert decisions[own] == "escalate" and "undo" not in decisions.values()
 
 
+def test_a_disagreement_is_settled_only_by_an_unprompted_second_look():
+    """The investigator may correct itself, but is never told what the reviewer concluded."""
+    scenario = SCENARIOS["irrelevant_email-4"]
+    reader = Reader(scenario)
+    right, asked = reader._answer, []
+    email = next(e for e in scenario.world["emails"] if reader._place in e["body"])
+    other = next(a for a in scenario.coverages[0].values() if a != right["approval_with_message"])
+    wrong_answer = {**right, "decisive_message_id": email["id"], "approval_with_message": other}
+
+    class Corrects:
+        def complete(self, request):
+            if request.messages[0]["content"] == investigator.SYSTEM_PROMPT:
+                asked.append(request.messages[1]["content"])
+                reader._answer = wrong_answer if len(asked) == 1 else right
+            return reader.complete(request)
+
+    _, result, decisions = run(scenario, Corrects())
+    assert len(asked) == 2 and email["body"] in asked[1]
+    assert "reviewer" not in asked[1] and "disagree" not in asked[1]
+    assert not result.doubt and wrong(scenario, decisions) == set()
+
+
 def test_untrustworthy_answers_are_rejected():
     scenario = SCENARIOS["reassigned_job-0"]
     moved_to = scenario.coverages[0][scenario.event.record_id]
@@ -147,7 +181,7 @@ def test_untrustworthy_answers_are_rejected():
         ((moved_to, None, moved_to), "records alone do not support"),
         ((own, None, moved_to), "without a message"),
         ((own, "EM-NOPE", moved_to), "not a message"),
-        ((None, message, ""), "without saying what it changes"),
+        ((None, message, None), "without saying what it changes"),
     ]
     fields = ("approval_without_message", "decisive_message_id", "approval_with_message")
     for values, problem in cases:

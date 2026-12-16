@@ -8,7 +8,7 @@ import json
 import sqlite3
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.agents.loop import AgentResult, run_agent
 from app.events import ChangeEvent
@@ -54,6 +54,15 @@ class Coverage(BaseModel):
         """Small models often write "" or "null" where null was asked for."""
         return None if value is None or value.strip().lower() in ("", "null", "none") else value
 
+    @model_validator(mode="after")
+    def _drop_message_without_effect(self) -> "Coverage":
+        """A cited message that leaves the records' answer as it is decides nothing."""
+        without = self.approval_without_message
+        if without is not None and self.approval_with_message in (None, without):
+            self.decisive_message_id = None
+            self.approval_with_message = without
+        return self
+
 
 def candidate_approvals(conn: sqlite3.Connection, invoice_id: str) -> list[dict[str, Any]]:
     """Approvals for the same vendor that share the invoice's period and category, or link it."""
@@ -77,9 +86,13 @@ def investigate(
     conn: sqlite3.Connection,
     event: ChangeEvent,
     *,
+    reread: dict[str, str] | None = None,
     extra: dict[str, Any] | None = None,
 ) -> AgentResult[Coverage]:
-    """Find the approval covering the changed invoice, starting from its closest records."""
+    """Find the approval covering the changed invoice, starting from its closest records.
+
+    Pass reread, mapping message ids to text, to have those messages read again word for word.
+    """
     invoice = conn.execute("SELECT * FROM invoices WHERE id = ?", (event.record_id,)).fetchone()
     work_order = conn.execute(
         "SELECT * FROM work_orders WHERE id = ?", (invoice["work_order_id"],)
@@ -94,6 +107,12 @@ def investigate(
     task = f"Which approval covers invoice {event.record_id}?\n" + json.dumps(
         records, ensure_ascii=False
     )
+    if reread:
+        task += (
+            "\nRead these messages word for word before you answer. For each, decide whether it "
+            "says a rename or a move has really happened, or not:\n"
+            + json.dumps(reread, ensure_ascii=False)
+        )
     return run_agent(
         client, model, SYSTEM_PROMPT, task, ToolBox(conn), Coverage, max_tool_calls=10, extra=extra
     )

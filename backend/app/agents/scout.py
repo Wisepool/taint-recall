@@ -50,13 +50,19 @@ def gather(conn: sqlite3.Connection, invoice_id: str) -> list[Candidate]:
     return list(found.values())
 
 
-def messages_about(conn: sqlite3.Connection, invoice_id: str) -> list[Message]:
-    """Find emails and notes that name the job's site."""
+def job_site(conn: sqlite3.Connection, invoice_id: str) -> str | None:
+    """Return the site on the invoice's work order, if it has one."""
     row = conn.execute(
         "SELECT w.site FROM invoices i JOIN work_orders w ON w.id = i.work_order_id WHERE i.id = ?",
         (invoice_id,),
     ).fetchone()
-    if row is None:
+    return row["site"] if row else None
+
+
+def messages_about(conn: sqlite3.Connection, invoice_id: str) -> list[Message]:
+    """Find emails and notes that name the job's site."""
+    site = job_site(conn, invoice_id)
+    if site is None:
         return []
     messages = [
         Message(r["id"], r["body"], bool(r["signed"]))
@@ -65,4 +71,4 @@ def messages_about(conn: sqlite3.Connection, invoice_id: str) -> list[Message]:
         Message(r["id"], r["body"], False)
         for r in conn.execute("SELECT id, body FROM vendor_notes ORDER BY id")
     ]
-    return [m for m in messages if row["site"].casefold() in m.body.casefold()]
+    return [m for m in messages if site.casefold() in m.body.casefold()]

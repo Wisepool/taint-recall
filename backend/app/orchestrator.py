@@ -11,8 +11,15 @@ from app.agents.injection import flag_injections
 from app.agents.investigator import Coverage, investigate
 from app.agents.loop import AgentResult, run_cascade
 from app.agents.remediator import Plan, build_plan
-from app.agents.reviewer import changes_coverage, review_message
-from app.agents.scout import MAX_MESSAGES, Candidate, gather, messages_about
+from app.agents.reviewer import Reading, changes_coverage, review_message, supports
+from app.agents.scout import (
+    MAX_MESSAGES,
+    Candidate,
+    Message,
+    gather,
+    job_site,
+    messages_about,
+)
 from app.baselines import Decisions
 from app.db.snapshot import take_snapshot
 from app.events import ChangeEvent, FieldEdit, InvalidEvent, apply_event
@@ -107,50 +114,88 @@ def recall(
 def _read_evidence(
     conn: sqlite3.Connection, event: ChangeEvent, client: Client, models: Models, step: Any
 ) -> tuple[Coverage | None, str, bool]:
-    """Return the investigator's answer, any reason to doubt it, and if the strong model ran."""
+    """Return the investigator's answer, any reason to doubt it, and if the strong model ran.
+
+    The reviewer reads every message about the job separately. If the two disagree, the
+    investigator re-reads the messages once, without being told what the reviewer thought.
+    """
     invoice_id = event.record_id
-
-    def run(model: str) -> AgentResult[Coverage]:
-        step("investigator", "Reading the evidence", model=model)
-        return investigate(client, model, conn, event, extra=models.extra)
-
-    used_strong = False
-    try:
-        result, used_strong = run_cascade(
-            run, models.fast, models.strong, lambda a: bool(check_coverage(conn, invoice_id, a))
-        )
-    except LLMError as error:
-        step("investigator", "No usable answer", error=str(error))
-        return None, f"the investigator failed: {error}", used_strong
-    answer = result.answer
-    step(
-        "investigator", answer.reason, answer=answer.model_dump(), model=result.model,
-        tools=[{"name": u.name, "arguments": u.arguments} for u in result.tool_uses],
-    )  # fmt: skip
-    problem = check_coverage(conn, invoice_id, answer)
-    if problem:
-        step("verifier", "Answer rejected", problem=problem)
-        return None, problem, used_strong
-
     messages = messages_about(conn, invoice_id)
-    if len(messages) > MAX_MESSAGES:
-        return answer, "there are too many messages about this job to review", used_strong
-    for message in messages:
-        cited = message.id == answer.decisive_message_id
+    used_strong = False
+    readings: dict[str, Reading] | None = None
+    reread: dict[str, str] | None = None
+    while True:
+
+        def run(model: str, reread: dict[str, str] | None = reread) -> AgentResult[Coverage]:
+            step("investigator", "Re-reading" if reread else "Reading the evidence", model=model)
+            return investigate(client, model, conn, event, reread=reread, extra=models.extra)
+
         try:
-            reading = review_message(
-                client, result.model, conn, invoice_id, message, extra=models.extra
-            ).answer
+            result, strong = run_cascade(
+                run, models.fast, models.strong, lambda a: bool(check_coverage(conn, invoice_id, a))
+            )
         except LLMError as error:
-            step("reviewer", "Could not review a message", id=message.id, error=str(error))
-            return answer, f"{message.id} could not be reviewed: {error}", used_strong
-        changes = changes_coverage(reading, message)
-        step("reviewer", f"Read {message.id} independently", agrees=changes == cited,
-             **reading.model_dump())  # fmt: skip
-        if changes != cited:
-            return answer, f"two readings of {message.id} disagree", used_strong
-    step("verifier", "Evidence checked and both readings agree")
-    return answer, "", used_strong
+            step("investigator", "No usable answer", error=str(error))
+            return None, f"the investigator failed: {error}", used_strong
+        used_strong = used_strong or strong
+        answer = result.answer
+        step(
+            "investigator", answer.reason, answer=answer.model_dump(), model=result.model,
+            tools=[{"name": u.name, "arguments": u.arguments} for u in result.tool_uses],
+        )  # fmt: skip
+        problem = check_coverage(conn, invoice_id, answer)
+        if problem:
+            step("verifier", "Answer rejected", problem=problem)
+            return None, problem, used_strong
+        if readings is None:
+            if len(messages) > MAX_MESSAGES:
+                return answer, "there are too many messages about this job to review", used_strong
+            try:
+                readings = _review(conn, invoice_id, messages, client, result.model, models, step)
+            except LLMError as error:
+                step("reviewer", "Could not review the messages", error=str(error))
+                return answer, f"the reviewer failed: {error}", used_strong
+        disputed = _disputed(conn, invoice_id, messages, readings, answer)
+        if not disputed:
+            step("verifier", "Evidence checked and both readings agree")
+            return answer, "", used_strong
+        step("verifier", "The two readings disagree", ids=disputed)
+        if reread:
+            return answer, f"two readings of {', '.join(disputed)} disagree", used_strong
+        reread = {m.id: m.body for m in messages}
+
+
+def _review(
+    conn: sqlite3.Connection, invoice_id: str, messages: list[Message], client: Client,
+    model: str, models: Models, step: Any,
+) -> dict[str, Reading]:  # fmt: skip
+    readings = {}
+    for message in messages:
+        reading = review_message(
+            client, model, conn, invoice_id, message, extra=models.extra
+        ).answer
+        step("reviewer", f"Read {message.id} independently", id=message.id, **reading.model_dump())
+        readings[message.id] = reading
+    return readings
+
+
+def _disputed(
+    conn: sqlite3.Connection, invoice_id: str, messages: list[Message],
+    readings: dict[str, Reading], answer: Coverage,
+) -> list[str]:  # fmt: skip
+    """List messages the reviewer read differently, including a cited one it was never shown."""
+    scopes = dict(conn.execute("SELECT id, scope_text FROM approvals").fetchall())
+    site = job_site(conn, invoice_id) or ""
+    cited = answer.decisive_message_id
+    disputed = [] if cited is None or cited in readings else [cited]
+    for message in messages:
+        reading = readings[message.id]
+        agrees = changes_coverage(reading, message, site) == (message.id == cited)
+        if agrees and message.id == cited:
+            agrees = supports(reading, scopes[answer.approval_with_message])
+        if not agrees:
+            disputed.append(message.id)
+    return disputed
 
 
 def _explain(
