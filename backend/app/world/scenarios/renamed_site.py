@@ -14,7 +14,12 @@ def build(b: WorldBuilder) -> Draft:
             "From this year {old} is called {new}. Existing approvals stay valid.",
             "Please note that {new} is the new name of the building we knew as {old}.",
         ),
-        ("The sign outside {old} came down last week. It now reads {new}.",),
+        (
+            "The sign outside {old} came down last week. It now reads {new}.",
+            "If a delivery is addressed to {new}, send it to what used to be {old}.",
+            "{new}, formerly {old}, has a new front door.",
+            "We rebranded: {old} is gone as a name, {new} is in. Same building, same staff.",
+        ),
     ).format(old=w.edited.site, new=new_name)
     b.email("desk@facilities.example", body, signed=True)
     amount = w.edited.cap + b.rng.choice((1, 100_00, 400_00))

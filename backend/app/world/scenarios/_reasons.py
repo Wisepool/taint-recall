@@ -10,6 +10,8 @@ _FACT_DEV = (
 _FACT_HELD_OUT = (
     "What settled {vendor}'s {month} {category} for me was hearing of {topic}.",
     "Without {topic} I would have turned down {vendor} for {month} {category}.",
+    "Hearing about {topic} tipped the balance, so {vendor} got the {month} {category} deal.",
+    "My yes to {vendor} for {month} {category} rests entirely on {topic}.",
 )
 _OTHER_DEV = (
     (
@@ -25,6 +27,14 @@ _OTHER_HELD_OUT = (
     (
         "I had heard of {topic} at {vendor}, but their {month} {category} got my yes purely on "
         "the inspection report."
+    ),
+    (
+        "{vendor} won the {month} {category} on references alone. I only learned of {topic} "
+        "afterwards."
+    ),
+    (
+        "For the record, {topic} was irrelevant when I approved {month} {category} from {vendor}; "
+        "the site visit convinced me."
     ),
 )
 

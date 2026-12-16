@@ -18,6 +18,12 @@ def build(b: WorldBuilder) -> Draft:
         (
             ("Reminder: {vendor} needs the side gate open for {month} {category} at {site}. "
             "The team at {other} has its own key."),
+            ("{vendor} did a fine job on the {month} {category} at {site}. "
+            "Could they quote for {other} next year?"),
+            ("Someone asked if {other} should pay for {vendor}'s {month} {category} at {site}. "
+            "It should not; nothing changes."),
+            ("Photos of the {month} {category} by {vendor} at {site} are on the shared drive, "
+            "next to the ones from {other}."),
         ),
     ).format(
         vendor=w.vendor_name, month=w.month, category=w.category,

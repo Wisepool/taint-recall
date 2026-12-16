@@ -18,6 +18,18 @@ _HELD_OUT = (
         "{site} has no money left for {vendor}'s {month} {category}, so {other} is picking up that "
         "bill under its approval."
     ),
+    (
+        "Please book {vendor}'s {month} {category} for {site} against {other}. "
+        "That is where it was signed off in the end."
+    ),
+    (
+        "{other} owed {site} a favour, so {vendor}'s {month} {category} at {site} comes out of "
+        "the {other} approval."
+    ),
+    (
+        "Change of plan on {vendor}: the {site} {category} for {month} is funded from the {other} "
+        "approval from now on."
+    ),
 )
 
 

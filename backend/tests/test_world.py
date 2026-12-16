@@ -69,14 +69,124 @@ def breached_if(conn, coverage):
     return {a for a, total in totals.items() if total > caps[a]}
 
 
-ORACLE_FAMILIES = list(FAMILIES)[:14]
-"""The query only knows spending caps. Families added in Phase 5 still need their own oracle."""
+CAP_FAMILIES = ["demo_inv104", *list(FAMILIES)[:14]]
+HELD_OUT = [build_scenario(n, f, seed) for n, f in FAMILIES.items() for seed in range(1000, 1010)]
+
+
+def family_of(scenario):
+    return scenario.id.rsplit("-", 1)[0]
+
+
+def condition_holds(a, rule, live, orders, lost_facts):
+    net = sum(i["amount_cents"] for i in live)
+    match a["type"]:
+        case "spend_cap":
+            limit = max(a["cap_cents"] or 0, rule.get("reconfirmed_total_cents", 0))
+            return net <= limit and all(i["currency"] == a["currency"] for i in live)
+        case "early_discount":
+            return all(i["due_date"] <= rule["due_on_or_before"] for i in live)
+        case "fx_rate":
+            return {i["currency"] for i in live} <= {rule["currency"]}
+        case "budget_line":
+            return {i["category"] for i in live} <= {rule["category"]}
+        case "month_total":
+            return net <= rule["max_month_total_cents"]
+        case "total_limit":
+            return net + sum(i["tax_cents"] for i in live) <= rule["max_with_tax_cents"]
+        case "three_way_match":
+            return all(i["amount_cents"] <= orders[i["po_id"]]["amount_cents"] for i in live)
+        case "terms":
+            return not lost_facts
+    raise AssertionError(a["type"])
+
+
+def broken_now(conn, coverage=None):
+    """Check every condition in the whole database, sharing no code with app.conditions."""
+    rows = {
+        table: {r["id"]: dict(r) for r in conn.execute(f"SELECT * FROM {table}")}
+        for table in scenario_tables(conn)
+    }
+    invoices, broken = rows["invoices"], set()
+    lost = set()
+    for _ in rows["agent_memory"]:
+        for fact in rows["agent_memory"].values():
+            good = [
+                s for s in json.loads(fact["source_ids"])
+                if rows["work_orders"].get(s, {}).get("signed")
+                or (s in rows["agent_memory"] and s not in lost)
+                or (s in rows["emails"] and not rows["emails"][s]["poisoned"])
+            ]  # fmt: skip
+            if not good:
+                lost.add(fact["id"])
+    for a in rows["approvals"].values():
+        named = set(json.loads(a["linked_ids"]))
+        rule = json.loads(a["conditions_json"])
+        mine = [i for i in invoices.values() if i["id"] in named]
+        if a["type"] == "month_total":
+            mine = [i for i in invoices.values() if i["vendor_id"] == a["vendor_id"]]
+            mine = [i for i in mine if i["period"] == a["period"]]
+        elif (
+            coverage
+            and a["type"] == "spend_cap"
+            and a["vendor_id"] in {invoices[i]["vendor_id"] for i in coverage}
+        ):
+            mine = [invoices[i] for i, approval in coverage.items() if approval == a["id"]]
+        elif a["type"] == "spend_cap" and not named:
+            keys = ("vendor_id", "period", "category")
+            mine = [i for i in invoices.values() if all(i[k] == a[k] for k in keys)]
+        live = [i for i in mine if i["status"] != "void"]
+        holds = condition_holds(a, rule, live, rows["purchase_orders"], named & lost)
+        if not holds or (mine and not live):
+            broken.add(a["id"])
+    for p in rows["payments"].values():
+        paid_for = invoices.get(p["invoice_id"])
+        if paid_for and p["status"] == "scheduled":
+            due = paid_for["amount_cents"] + paid_for["tax_cents"]
+            if paid_for["status"] == "void" or (p["amount_cents"] or due) != due:
+                broken.add(p["id"])
+    broken |= {p["id"] for p in rows["payments"].values() if p["approval_id"] in broken}
+    broken |= {e["id"] for e in rows["bank_entries"].values() if e["payment_id"] in broken}
+    return broken | lost
+
+
+def scenario_tables(conn):
+    names = conn.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")
+    return [r[0] for r in names if r[0] not in ("audit_log", "snapshots")]
+
+
+@pytest.mark.parametrize("scenario", [*SCENARIOS, *HELD_OUT], ids=lambda s: s.id)
+def test_labels_match_a_separate_check_of_every_condition(scenario):
+    """Held-out worlds are checked too. No model or system under test runs here."""
+    conn = new_database(scenario.world)
+    truths = scenario.coverages or (None,)
+    assert not any(broken_now(conn, t) for t in truths), "consistent before the change"
+    apply_event(conn, scenario.event)
+    outcomes = [broken_now(conn, t) for t in truths]
+    paid = {r[0] for r in conn.execute("SELECT id FROM payments WHERE status = 'settled'")}
+    paid |= {
+        r[0] for r in conn.execute("SELECT approval_id FROM payments WHERE status = 'settled'")
+    }
+    expected = {}
+    for record_id in scenario.labels:
+        hits = sum(record_id in outcome for outcome in outcomes)
+        certain = hits == len(outcomes) and record_id not in paid
+        expected[record_id] = "must_undo" if certain else "should_escalate"
+        if not hits:
+            expected[record_id] = "must_keep"
+    differs = {r for r, label in scenario.labels.items() if label != expected[r]}
+    if not family_of(scenario).startswith("reason_"):
+        assert not differs
+        return
+    # Only an email says why these approvals were given, so records alone must not explain them.
+    approvals = {r for r in differs if r.startswith("APR")}
+    assert len(approvals) == 1
+    for approval_id in approvals:
+        row = conn.execute("SELECT conditions_json FROM approvals WHERE id = ?", (approval_id,))
+        assert json.loads(row.fetchone()[0]) == {"basis": "not recorded"}
 
 
 @pytest.mark.parametrize(
-    "scenario",
-    [s for s in SCENARIOS if s.id.rsplit("-", 1)[0] in ["demo_inv104", *ORACLE_FAMILIES]],
-    ids=lambda s: s.id,
+    "scenario", [s for s in SCENARIOS if family_of(s) in CAP_FAMILIES], ids=lambda s: s.id
 )
 def test_labels_match_independent_cap_arithmetic(scenario):
     """Recompute labels from the records. Uncertain truths that disagree mean escalate."""
