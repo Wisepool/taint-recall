@@ -43,12 +43,15 @@ def _is_signed(conn: sqlite3.Connection, message_id: str) -> bool | None:
     return False if note else None
 
 
-def possible_truths(conn: sqlite3.Connection, invoice_id: str, answer: Coverage | None) -> set[str]:
+def possible_truths(
+    conn: sqlite3.Connection, invoice_id: str, answer: Coverage | None, *, trusted: bool = True
+) -> set[str]:
     """List the approvals that might cover the invoice, given what can be trusted.
 
-    Pass None when there is no valid answer. Every candidate is then possible.
+    Pass answer=None when there is no valid answer, so every candidate is possible. Pass
+    trusted=False when a second reading disagreed, so the answer cannot rule anything out.
     """
-    if answer is not None:
+    if answer is not None and trusted:
         if answer.decisive_message_id and _is_signed(conn, answer.decisive_message_id):
             return {answer.approval_with_message or ""}
         if answer.approval_without_message:
@@ -59,21 +62,34 @@ def possible_truths(conn: sqlite3.Connection, invoice_id: str, answer: Coverage 
     return {a["id"] for a in candidate_approvals(conn, invoice_id)}
 
 
-def decide(conn: sqlite3.Connection, invoice_id: str, answer: Coverage | None) -> Decisions:
-    """Act on what is certain and escalate what depends on an unsettled fact."""
-    truths = possible_truths(conn, invoice_id, answer)
+def find_breaches(
+    conn: sqlite3.Connection, invoice_id: str, approval_ids: set[str]
+) -> dict[str, tuple[int, int]]:
+    """Map each approval that would exceed its cap by covering this invoice to (total, cap)."""
     possible, approvals = possible_approvals(conn, _vendor_of(conn, invoice_id))
     amounts = dict(conn.execute("SELECT id, amount_cents FROM invoices").fetchall())
-    breached = set()
-    for approval_id in truths:
+    breaches = {}
+    for approval_id in approval_ids:
         others = sum(
             amounts[other]
             for other, covering in possible.items()
             if other != invoice_id and covering == {approval_id}
         )
-        cap = approvals[approval_id]["cap_cents"]
-        if cap is not None and others + amounts[invoice_id] > cap:
-            breached.add(approval_id)
+        total, cap = others + amounts[invoice_id], approvals[approval_id]["cap_cents"]
+        if cap is not None and total > cap:
+            breaches[approval_id] = (total, cap)
+    return breaches
+
+
+def could_breach(conn: sqlite3.Connection, invoice_id: str) -> bool:
+    """Tell whether any reading of the evidence could break a cap. If not, no model is needed."""
+    candidates = {a["id"] for a in candidate_approvals(conn, invoice_id)}
+    return bool(find_breaches(conn, invoice_id, candidates))
+
+
+def decide(conn: sqlite3.Connection, invoice_id: str, truths: set[str]) -> Decisions:
+    """Act on what is certain and escalate what depends on an unsettled fact."""
+    breached = set(find_breaches(conn, invoice_id, truths))
     affected = breached | payments_under(conn, breached)
     if len(truths) == 1:
         return interventions(conn, affected)

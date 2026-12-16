@@ -8,7 +8,7 @@ import json
 import sqlite3
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.agents.loop import AgentResult, run_agent
 from app.events import ChangeEvent
@@ -47,6 +47,12 @@ class Coverage(BaseModel):
     approval_without_message: str | None
     decisive_message_id: str | None
     approval_with_message: str | None
+
+    @field_validator("approval_without_message", "decisive_message_id", "approval_with_message")
+    @classmethod
+    def _blank_means_none(cls, value: str | None) -> str | None:
+        """Small models often write "" or "null" where null was asked for."""
+        return None if value is None or value.strip().lower() in ("", "null", "none") else value
 
 
 def candidate_approvals(conn: sqlite3.Connection, invoice_id: str) -> list[dict[str, Any]]:

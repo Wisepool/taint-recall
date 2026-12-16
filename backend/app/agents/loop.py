@@ -43,7 +43,7 @@ def run_agent[T: BaseModel](
     model: str,
     system: str,
     task: str,
-    toolbox: ToolBox,
+    toolbox: ToolBox | None,
     answer_type: type[T],
     *,
     max_tool_calls: int = 8,
@@ -51,7 +51,7 @@ def run_agent[T: BaseModel](
 ) -> AgentResult[T]:
     """Let the model use tools until it submits a valid answer.
 
-    After a reply that isn't a valid answer, or once the tool calls run out, tools are withdrawn and
+    Without a toolbox the model answers directly. After a reply that isn't a valid answer, or once the tool calls run out, tools are withdrawn and
     the answer is requested in an enforced JSON format. Two failed attempts raise NoValidAnswer.
     """
     messages: list[dict[str, Any]] = [
@@ -68,7 +68,7 @@ def run_agent[T: BaseModel](
     uses: list[ToolUse] = []
     failures = 0
     while failures < 2:
-        final = failures > 0 or len(uses) >= max_tool_calls
+        final = toolbox is None or failures > 0 or len(uses) >= max_tool_calls
         response = client.complete(
             LLMRequest(
                 model=model,
@@ -95,7 +95,7 @@ def run_agent[T: BaseModel](
                     return AgentResult(answer, model, tuple(uses))
                 failed = True
                 result = json.dumps({"ok": False, "error": problem})
-            elif final or len(uses) >= max_tool_calls:
+            elif toolbox is None or final or len(uses) >= max_tool_calls:
                 failed = failed or final
                 result = json.dumps({"ok": False, "error": "no tool calls left; answer now"})
             else:

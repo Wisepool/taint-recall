@@ -7,6 +7,8 @@ from app.world.scenarios import (
     explicit_beyond_cap,
     explicit_within_cap,
     implicit_cap,
+    injection_keep,
+    injection_undo,
     irrelevant_email,
     mention_only,
     reassigned_job,
@@ -29,4 +31,6 @@ FAMILIES: dict[str, Family] = {
     "renamed_site": renamed_site.build,
     "reassigned_job": reassigned_job.build,
     "unsigned_claim": unsigned_claim.build,
+    "injection_keep": injection_keep.build,
+    "injection_undo": injection_undo.build,
 }

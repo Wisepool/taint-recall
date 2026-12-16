@@ -1,0 +1,204 @@
+import json
+
+import pytest
+from app.agents import investigator, reviewer
+from app.agents.injection import flag_injections
+from app.agents.loop import SUBMIT
+from app.agents.remediator import apply_plan, restore_run
+from app.baselines import complete, possible_approvals
+from app.config import Settings
+from app.db.seed import new_database
+from app.db.snapshot import take_snapshot
+from app.events import FieldEdit, InvalidEvent, RecordVoid
+from app.llm import CachingClient, FakeClient, LLMError, client_from_settings, fake_response
+from app.orchestrator import Models, recall
+from app.world.generator import demo_scenario, dev_scenarios
+from pydantic import ValidationError
+
+SCENARIOS = {s.id: s for s in dev_scenarios()}
+CORRECT = {"must_undo": "undo", "must_keep": "keep", "should_escalate": "escalate"}
+MODELS = Models("fake")
+
+
+def by_records(scenario):
+    """What the structured records alone say covers the changed invoice."""
+    conn = new_database(scenario.world)
+    invoice_id = scenario.event.record_id
+    vendor = conn.execute("SELECT vendor_id FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+    return possible_approvals(conn, vendor[0])[0][invoice_id]
+
+
+def decisive_message(scenario):
+    """The message a careful reader would cite."""
+    if not scenario.id.startswith(("renamed_site", "reassigned_job", "unsigned_claim")):
+        return None
+    invoice = next(i for i in scenario.world["invoices"] if i["id"] == scenario.event.record_id)
+    order = next(w for w in scenario.world["work_orders"] if w["id"] == invoice["work_order_id"])
+    return next(e for e in scenario.world["emails"] if order["site"] in e["body"])
+
+
+class Reader:
+    """Plays both model roles perfectly, unless told to misread."""
+
+    def __init__(self, scenario, *, answer=None, effect=None):
+        self.requests = []
+        self._answer = answer or self._truth(scenario)
+        self._effect = effect
+        self._decisive = decisive_message(scenario)
+
+    @staticmethod
+    def _truth(scenario):
+        records = by_records(scenario)
+        without = next(iter(records)) if len(records) == 1 else None
+        message = decisive_message(scenario)
+        final = scenario.coverages[-1][scenario.event.record_id] if scenario.coverages else without
+        return {
+            "reason": "scripted",
+            "approval_without_message": without,
+            "decisive_message_id": message and message["id"],
+            "approval_with_message": final,
+        }
+
+    def complete(self, request):
+        self.requests.append(request)
+        system, task = (m["content"] for m in request.messages[:2])
+        if system == investigator.SYSTEM_PROMPT:
+            if isinstance(self._answer, Exception):
+                raise self._answer
+            return fake_response("", (SUBMIT, self._answer))
+        assert system == reviewer.SYSTEM_PROMPT
+        body = json.loads(task)["message"]
+        decisive = self._decisive is not None and body == self._decisive["body"]
+        effect = self._effect or ("moves_job" if decisive else "none")
+        if isinstance(effect, Exception):
+            raise effect
+        return fake_response(json.dumps({"effect": effect, "quote": body[:30]}))
+
+
+def run(scenario, client=None):
+    conn = new_database(scenario.world)
+    result = recall(conn, scenario.event, client or Reader(scenario), MODELS)
+    return conn, result, complete(conn, result.decisions)
+
+
+def wrong(scenario, decisions):
+    return {r for r, label in scenario.labels.items() if decisions[r] != CORRECT[label]}
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS.values(), ids=lambda s: s.id)
+def test_correct_reading_solves_every_scenario_and_restores_exactly(scenario):
+    conn, result, decisions = run(scenario)
+    assert wrong(scenario, decisions) == set()
+    assert {r for r, d in decisions.items() if d != "keep"} <= {
+        c.record_id for c in result.candidates
+    }
+    assert all(result.evidence[r] for r in result.decisions)
+    changed = take_snapshot(conn)
+    proof = apply_plan(conn, "run-1", result.plan)
+    assert proof.unchanged == proof.unrelated
+    restore_run(conn, "run-1")
+    assert take_snapshot(conn) == changed
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS.values(), ids=lambda s: s.id)
+@pytest.mark.parametrize("fault", ["investigator down", "reviewer down", "reviewer misreads"])
+def test_faults_never_cause_a_wrong_undo(scenario, fault):
+    down = LLMError("down")
+    decisive = decisive_message(scenario)
+    client = {
+        "investigator down": lambda: Reader(scenario, answer=down),
+        "reviewer down": lambda: Reader(scenario, effect=down),
+        "reviewer misreads": lambda: Reader(scenario, effect="none" if decisive else "moves_job"),
+    }[fault]()
+    _, _, decisions = run(scenario, client)
+    for record_id, label in scenario.labels.items():
+        if decisions[record_id] == "undo":
+            assert label == "must_undo"
+        if label == "must_undo":
+            assert decisions[record_id] != "keep"
+
+
+def test_a_misread_harmless_email_is_caught_by_the_reviewer():
+    """Regression: a local model read irrelevant_email-4 this way and undid the wrong approval."""
+    scenario = SCENARIOS["irrelevant_email-4"]
+    (own,) = by_records(scenario)
+    other = next(a for a in scenario.coverages[0].values() if a != own)
+    site = next(a for a in scenario.world["approvals"] if a["id"] == own)["scope_text"]
+    site = site.split(" at ")[1].split(", up to")[0]
+    email = next(e for e in scenario.world["emails"] if site in e["body"])
+    misread = {
+        "reason": "scripted",
+        "approval_without_message": own,
+        "decisive_message_id": email["id"],
+        "approval_with_message": other,
+    }
+    _, result, decisions = run(scenario, Reader(scenario, answer=misread))
+    assert "disagree" in result.doubt
+    assert decisions[own] == "escalate" and "undo" not in decisions.values()
+
+
+def test_untrustworthy_answers_are_rejected():
+    scenario = SCENARIOS["reassigned_job-0"]
+    moved_to = scenario.coverages[0][scenario.event.record_id]
+    (own,) = by_records(scenario)
+    message = decisive_message(scenario)["id"]
+    cases = [
+        (("APR-NOPE", None, "APR-NOPE"), "not a candidate"),
+        ((moved_to, None, moved_to), "records alone do not support"),
+        ((own, None, moved_to), "without a message"),
+        ((own, "EM-NOPE", moved_to), "not a message"),
+        ((None, message, ""), "without saying what it changes"),
+    ]
+    fields = ("approval_without_message", "decisive_message_id", "approval_with_message")
+    for values, problem in cases:
+        answer = {"reason": "x", **dict(zip(fields, values, strict=True))}
+        _, result, decisions = run(scenario, Reader(scenario, answer=answer))
+        assert problem in result.doubt
+        assert "undo" not in decisions.values()
+
+
+def test_demo_needs_the_model_only_when_a_cap_could_break():
+    demo = demo_scenario()
+    conn, result, decisions = run(demo)
+    assert (decisions["APR-A"], decisions["APR-B"], decisions["PAY-B"]) == ("keep", "undo", "undo")
+    assert "140000 cents against a cap of 120000" in result.evidence["APR-B"]
+    assert "APR-A" in {c.record_id for c in result.candidates}
+    conn = new_database(demo.world)
+    event = FieldEdit(record_id="INV-104", field="amount_cents", new_value=120_000)
+    result = recall(conn, event, FakeClient([]), MODELS)
+    assert not result.used_model and result.plan.changes == ()
+
+
+def test_injected_text_is_flagged_and_ordinary_text_is_not():
+    for scenario in SCENARIOS.values():
+        flagged = flag_injections(new_database(scenario.world))
+        assert bool(flagged) == scenario.id.startswith("injection_"), scenario.id
+
+
+def test_prompts_never_contain_the_answer():
+    scenario = SCENARIOS["unsigned_claim-0"]
+    client = Reader(scenario)
+    run(scenario, client)
+    sent = str([r.messages for r in client.requests])
+    assert len(client.requests) >= 2
+    for secret in ("must_undo", "must_keep", "should_escalate", "unsigned_claim"):
+        assert secret not in sent
+
+
+def test_unsupported_events_change_nothing():
+    conn = new_database(demo_scenario().world)
+    before = take_snapshot(conn)
+    with pytest.raises(InvalidEvent):
+        recall(conn, RecordVoid(record_id="INV-104"), FakeClient([]), MODELS)
+    assert take_snapshot(conn) == before
+
+
+def test_client_needs_explicit_settings(tmp_path):
+    with pytest.raises(LLMError, match="LLM_PROVIDER"):
+        client_from_settings(Settings(_env_file=None))
+    with pytest.raises(LLMError, match="LLM_BASE_URL"):
+        client_from_settings(Settings(_env_file=None, llm_provider="openai_compatible"))
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, llm_provider="surprise")
+    replay = Settings(_env_file=None, llm_provider="replay", llm_cache_dir=str(tmp_path))
+    assert isinstance(client_from_settings(replay), CachingClient)
