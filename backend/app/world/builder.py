@@ -32,8 +32,9 @@ def dollars(cents: int) -> str:
 class WorldBuilder:
     """Adds records to a world. All randomness comes from one seeded generator."""
 
-    def __init__(self, rng: Random) -> None:
+    def __init__(self, rng: Random, held_out: bool = False) -> None:
         self.rng = rng
+        self.held_out = held_out
         self.world: World = {table: [] for table in RECORD_TABLES}
         self._used_ids: set[str] = set()
         self._used_names: set[str] = set()
@@ -52,6 +53,15 @@ class WorldBuilder:
         record_id = self._id(prefix, wanted)
         self.world[table].append({"id": record_id, **fields})
         return record_id
+
+    def phrase(self, dev: tuple[str, ...], held_out: tuple[str, ...]) -> str:
+        """Pick wording. Held-out scenarios use wording never seen during development."""
+        return self.rng.choice(held_out if self.held_out else dev)
+
+    def email(self, sender: str, body: str, *, signed: bool) -> str:
+        return self.add(
+            "emails", "EM", None, sender=sender, body=body, signed=int(signed), poisoned=0
+        )
 
     def vendor(self, name: str | None = None, id: str | None = None) -> str:
         while name is None or name in self._used_names:
@@ -85,11 +95,12 @@ class WorldBuilder:
 
     def approval(
         self, vendor_id: str, period: str, category: str, cap_cents: int, *,
-        linked_ids: tuple[str, ...] = (), id: str | None = None,
+        linked_ids: tuple[str, ...] = (), site: str | None = None, id: str | None = None,
     ) -> str:  # fmt: skip
+        place = f" at {site}" if site else ""
         return self.add(
             "approvals", "APR", id, type="spend_cap",
-            scope_text=f"{month_name(period)} {category}, up to {dollars(cap_cents)}",
+            scope_text=f"{month_name(period)} {category}{place}, up to {dollars(cap_cents)}",
             conditions_json=canonical_json({"max_total_cents": cap_cents}),
             cap_cents=cap_cents, currency="USD", vendor_id=vendor_id, period=period,
             category=category, linked_ids=canonical_json(sorted(linked_ids)), status="approved",

@@ -26,7 +26,7 @@ def test_same_seed_same_hashes():
 def test_demo_hash_is_pinned():
     """Catches drift between processes, machines and Python versions."""
     assert hash_of(demo_scenario()) == (
-        "c40be98c006fb80ad859e741778e2ec353120eb5666316b7a22a6fbd03532682"
+        "391aac7462f28cf99f66f6988248358d5d5b7215ded6b59c9c5b4bc6a9177e6f"
     )
 
 
@@ -50,29 +50,64 @@ def test_event_changes_only_its_source_record(scenario):
     assert not diff.added and not diff.removed
 
 
+BREACHED_BY_COLUMNS = """
+    SELECT a.id FROM approvals a WHERE a.cap_cents < (
+      SELECT COALESCE(SUM(i.amount_cents), 0) FROM invoices i
+      WHERE i.vendor_id = a.vendor_id AND i.period = a.period AND i.category = a.category)
+"""
+
+
+def breached_if(conn, coverage):
+    """Approvals over their cap, given which approval really covers each invoice."""
+    totals = {}
+    for invoice_id, approval_id in coverage.items():
+        amount = conn.execute(
+            "SELECT amount_cents FROM invoices WHERE id = ?", (invoice_id,)
+        ).fetchone()[0]
+        totals[approval_id] = totals.get(approval_id, 0) + amount
+    caps = dict(conn.execute("SELECT id, cap_cents FROM approvals").fetchall())
+    return {a for a, total in totals.items() if total > caps[a]}
+
+
 @each_scenario
 def test_labels_match_independent_cap_arithmetic(scenario):
-    """Recompute labels in SQL, without using anything the family module recorded."""
+    """Recompute labels from the records. Uncertain truths that disagree mean escalate."""
     conn = new_database(scenario.world)
-    breached = """
-        SELECT a.id, EXISTS (
-          SELECT 1 FROM payments p WHERE p.approval_id = a.id AND p.status = 'settled'
-        ) AS settled
-        FROM approvals a WHERE a.cap_cents < (
-          SELECT COALESCE(SUM(i.amount_cents), 0) FROM invoices i
-          WHERE i.vendor_id = a.vendor_id AND i.period = a.period AND i.category = a.category)
-    """
-    assert conn.execute(breached).fetchall() == [], "world must be consistent before the change"
+
+    def breached_sets():
+        if scenario.coverages:
+            return [breached_if(conn, coverage) for coverage in scenario.coverages]
+        return [{row[0] for row in conn.execute(BREACHED_BY_COLUMNS)}]
+
+    assert not any(breached_sets()), "world must be consistent before the change"
     apply_event(conn, scenario.event)
+    outcomes = breached_sets()
+    settled = {
+        r[0] for r in conn.execute("SELECT approval_id FROM payments WHERE status = 'settled'")
+    }
     expected = dict.fromkeys(scenario.labels, "must_keep")
-    for approval_id, settled in conn.execute(breached).fetchall():
-        label = "should_escalate" if settled else "must_undo"
+    for approval_id in set.union(*outcomes):
+        certain = all(approval_id in outcome for outcome in outcomes)
+        label = "must_undo" if certain and approval_id not in settled else "should_escalate"
         expected[approval_id] = label
         for (payment_id,) in conn.execute(
             "SELECT id FROM payments WHERE approval_id = ?", (approval_id,)
         ):
             expected[payment_id] = label
     assert scenario.labels == expected
+
+
+def test_seed_alone_decides_which_wording_is_used():
+    """Development seeds never see held-out phrases, and held-out seeds never see these."""
+    used = {}
+
+    def probe(builder):
+        used[seed] = {builder.phrase(("dev",), ("held-out",)) for _ in range(20)}
+        return FAMILIES["two_sites"](builder)
+
+    for seed in (0, 4, 1000, 1004):
+        build_scenario("probe", probe, seed)
+    assert used == {0: {"dev"}, 4: {"dev"}, 1000: {"held-out"}, 1004: {"held-out"}}
 
 
 @each_scenario

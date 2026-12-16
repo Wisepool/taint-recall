@@ -35,4 +35,7 @@ def add_background(b: WorldBuilder, vendors: int = 14) -> None:
             )  # fmt: skip
             if linked:
                 b.edge(invoice, approval, "input_to")
+        name = b.record(vendor_id)["name"]
+        topic = b.rng.choice(("the holiday rota", "a new phone number", "gate codes"))
+        b.email("desk@facilities.example", f"{name} wrote to us about {topic}.", signed=True)
         b.note(vendor_id, b.rng.choice(("Prefers morning visits.", "Parking is behind the hall.")))

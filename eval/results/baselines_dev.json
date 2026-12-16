@@ -1,0 +1,76 @@
+{
+  "B1 follow every link": {
+    "scenarios_solved": 14,
+    "scenarios": 61,
+    "records": {
+      "correct": 5287,
+      "false_intervention": 47,
+      "miss": 54
+    },
+    "solved_by_family": {
+      "demo_inv104": "0/1",
+      "explicit_within_cap": "0/5",
+      "explicit_beyond_cap": "5/5",
+      "mention_only": "0/5",
+      "implicit_cap": "1/5",
+      "cosmetic_edit": "0/5",
+      "amount_decrease": "0/5",
+      "settled_breach": "5/5",
+      "two_sites": "0/5",
+      "irrelevant_email": "0/5",
+      "renamed_site": "0/5",
+      "reassigned_job": "3/5",
+      "unsigned_claim": "0/5"
+    }
+  },
+  "B2 ID-field match": {
+    "scenarios_solved": 12,
+    "scenarios": 61,
+    "records": {
+      "correct": 5306,
+      "false_intervention": 26,
+      "miss": 56
+    },
+    "solved_by_family": {
+      "demo_inv104": "0/1",
+      "explicit_within_cap": "0/5",
+      "explicit_beyond_cap": "5/5",
+      "mention_only": "0/5",
+      "implicit_cap": "0/5",
+      "cosmetic_edit": "0/5",
+      "amount_decrease": "0/5",
+      "settled_breach": "4/5",
+      "two_sites": "0/5",
+      "irrelevant_email": "0/5",
+      "renamed_site": "0/5",
+      "reassigned_job": "3/5",
+      "unsigned_claim": "0/5"
+    }
+  },
+  "B3 rules engine": {
+    "scenarios_solved": 46,
+    "scenarios": 61,
+    "records": {
+      "correct": 5350,
+      "false_intervention": 20,
+      "miss": 4,
+      "unneeded_escalation": 4,
+      "unresolved": 10
+    },
+    "solved_by_family": {
+      "demo_inv104": "1/1",
+      "explicit_within_cap": "5/5",
+      "explicit_beyond_cap": "5/5",
+      "mention_only": "5/5",
+      "implicit_cap": "5/5",
+      "cosmetic_edit": "5/5",
+      "amount_decrease": "5/5",
+      "settled_breach": "5/5",
+      "two_sites": "5/5",
+      "irrelevant_email": "5/5",
+      "renamed_site": "0/5",
+      "reassigned_job": "0/5",
+      "unsigned_claim": "0/5"
+    }
+  }
+}

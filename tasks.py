@@ -1,4 +1,4 @@
-"""Project commands: python tasks.py [test|lint|secrets|check]."""
+"""Project commands: python tasks.py [test|lint|secrets|eval|check]."""
 
 import re
 import subprocess
@@ -37,12 +37,15 @@ COMMANDS = {
     "lint": lambda: run("ruff", "check", "."),
     "secrets": secrets,
 }
+EVAL = [sys.executable, "eval/run_eval.py"]
 
 
 def main() -> int:
     name = sys.argv[1] if len(sys.argv) > 1 else "check"
     if name == "check":
         return max(command() for command in COMMANDS.values())
+    if name == "eval":
+        return subprocess.call(EVAL, cwd=ROOT)
     if name not in COMMANDS:
         print(__doc__)
         return 2

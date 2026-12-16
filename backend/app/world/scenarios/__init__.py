@@ -7,8 +7,13 @@ from app.world.scenarios import (
     explicit_beyond_cap,
     explicit_within_cap,
     implicit_cap,
+    irrelevant_email,
     mention_only,
+    reassigned_job,
+    renamed_site,
     settled_breach,
+    two_sites,
+    unsigned_claim,
 )
 
 FAMILIES: dict[str, Family] = {
@@ -19,4 +24,9 @@ FAMILIES: dict[str, Family] = {
     "cosmetic_edit": cosmetic_edit.build,
     "amount_decrease": amount_decrease.build,
     "settled_breach": settled_breach.build,
+    "two_sites": two_sites.build,
+    "irrelevant_email": irrelevant_email.build,
+    "renamed_site": renamed_site.build,
+    "reassigned_job": reassigned_job.build,
+    "unsigned_claim": unsigned_claim.build,
 }

@@ -86,6 +86,10 @@ CREATE TABLE audit_log (
   seq INTEGER PRIMARY KEY, run_id TEXT NOT NULL, entry_json TEXT NOT NULL,
   prev_hash TEXT NOT NULL, hash TEXT NOT NULL
 ) STRICT;
+CREATE TRIGGER audit_log_no_update BEFORE UPDATE ON audit_log
+  BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
+CREATE TRIGGER audit_log_no_delete BEFORE DELETE ON audit_log
+  BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
 CREATE TABLE snapshots (
   run_id TEXT NOT NULL, record_key TEXT NOT NULL, hash TEXT NOT NULL,
   record_json TEXT NOT NULL, PRIMARY KEY (run_id, record_key)

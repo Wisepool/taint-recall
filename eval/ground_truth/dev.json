@@ -84,6 +84,97 @@
     "settled_breach-4": {
       "APR-4862": "should_escalate",
       "PAY-3673": "should_escalate"
+    },
+    "two_sites-0": {
+      "APR-2693": "must_undo",
+      "PAY-5520": "must_undo"
+    },
+    "two_sites-1": {
+      "APR-9536": "must_undo",
+      "PAY-6452": "must_undo"
+    },
+    "two_sites-2": {
+      "APR-4874": "must_undo",
+      "PAY-5153": "must_undo"
+    },
+    "two_sites-3": {
+      "APR-2525": "must_undo",
+      "PAY-5651": "must_undo"
+    },
+    "two_sites-4": {
+      "APR-2692": "must_undo",
+      "PAY-9021": "must_undo"
+    },
+    "irrelevant_email-0": {
+      "APR-3367": "must_undo",
+      "PAY-8533": "must_undo"
+    },
+    "irrelevant_email-1": {
+      "APR-4926": "must_undo",
+      "PAY-7627": "must_undo"
+    },
+    "irrelevant_email-2": {
+      "APR-4246": "must_undo",
+      "PAY-1575": "must_undo"
+    },
+    "irrelevant_email-3": {
+      "APR-5997": "must_undo",
+      "PAY-6640": "must_undo"
+    },
+    "irrelevant_email-4": {
+      "APR-9050": "must_undo",
+      "PAY-1562": "must_undo"
+    },
+    "renamed_site-0": {
+      "APR-6653": "must_undo",
+      "PAY-1739": "must_undo"
+    },
+    "renamed_site-1": {
+      "APR-7431": "must_undo",
+      "PAY-2932": "must_undo"
+    },
+    "renamed_site-2": {
+      "APR-6060": "must_undo",
+      "PAY-5029": "must_undo"
+    },
+    "renamed_site-3": {
+      "APR-5340": "must_undo",
+      "PAY-1390": "must_undo"
+    },
+    "renamed_site-4": {
+      "APR-1833": "must_undo",
+      "PAY-7927": "must_undo"
+    },
+    "reassigned_job-0": {},
+    "reassigned_job-1": {},
+    "reassigned_job-2": {},
+    "reassigned_job-3": {
+      "APR-7733": "must_undo",
+      "PAY-7905": "must_undo"
+    },
+    "reassigned_job-4": {
+      "APR-8593": "must_undo",
+      "PAY-1771": "must_undo"
+    },
+    "unsigned_claim-0": {
+      "APR-5961": "should_escalate",
+      "PAY-6637": "should_escalate"
+    },
+    "unsigned_claim-1": {
+      "APR-9685": "should_escalate",
+      "PAY-5413": "should_escalate"
+    },
+    "unsigned_claim-2": {
+      "APR-1165": "should_escalate",
+      "PAY-1165": "should_escalate"
+    },
+    "unsigned_claim-3": {
+      "APR-8485": "should_escalate",
+      "PAY-8585": "should_escalate"
+    },
+    "unsigned_claim-4": {
+      "APR-4746": "should_escalate",
+      "PAY-7799": "should_escalate"
     }
   }
 }
