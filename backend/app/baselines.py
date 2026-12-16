@@ -26,7 +26,7 @@ _ID = re.compile(r"\b[A-Z]{2,4}-[A-Z0-9]+\b")
 _SCOPE_SITE = re.compile(r" at (.+), up to ")
 
 
-def _interventions(conn: sqlite3.Connection, record_ids: set[str]) -> Decisions:
+def interventions(conn: sqlite3.Connection, record_ids: set[str]) -> Decisions:
     """Undo these decision records, escalating instead where money has already left."""
     decisions: Decisions = {}
     for row in conn.execute("SELECT id, approval_id, status FROM payments"):
@@ -46,7 +46,8 @@ def _interventions(conn: sqlite3.Connection, record_ids: set[str]) -> Decisions:
     return decisions
 
 
-def _payments_under(conn: sqlite3.Connection, approval_ids: set[str]) -> set[str]:
+def payments_under(conn: sqlite3.Connection, approval_ids: set[str]) -> set[str]:
+    """Return the ids of payments made under these approvals."""
     return {
         row["id"]
         for row in conn.execute("SELECT id, approval_id FROM payments")
@@ -66,7 +67,7 @@ def follow_every_link(conn: sqlite3.Connection, event: ChangeEvent) -> Decisions
                 if column not in ("id", "vendor_id") and isinstance(row[column], str):
                     graph.add_edges_from((row["id"], ref) for ref in _ID.findall(row[column]))
     reached = nx.node_connected_component(graph, event.record_id)
-    return _interventions(conn, reached)
+    return interventions(conn, reached)
 
 
 def match_id_fields(conn: sqlite3.Connection, event: ChangeEvent) -> Decisions:
@@ -85,7 +86,7 @@ def match_id_fields(conn: sqlite3.Connection, event: ChangeEvent) -> Decisions:
         for row in conn.execute("SELECT id, source_ids FROM agent_memory")
         if source in json.loads(row["source_ids"])
     }
-    return _interventions(conn, approvals | payments | facts | _payments_under(conn, approvals))
+    return interventions(conn, approvals | payments | facts | payments_under(conn, approvals))
 
 
 def _possible_approvals(
@@ -152,10 +153,10 @@ def rules_engine(conn: sqlite3.Connection, event: ChangeEvent) -> Decisions:
         a for a in candidates
         if approvals[a]["cap_cents"] is not None and certain[a] > approvals[a]["cap_cents"]
     }  # fmt: skip
-    affected = breached | _payments_under(conn, breached)
+    affected = breached | payments_under(conn, breached)
     if len(candidates) > 1 and not linked:
         return dict.fromkeys(affected, "escalate")
-    return _interventions(conn, affected)
+    return interventions(conn, affected)
 
 
 BASELINES: dict[str, Baseline] = {

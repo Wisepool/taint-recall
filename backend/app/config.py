@@ -1,6 +1,8 @@
 """Application settings, read only from environment variables or .env."""
 
-from pydantic import SecretStr
+from typing import Any, Literal
+
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,9 +11,14 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    llm_provider: str = "fake"
+    llm_provider: Literal["fake", "replay", "openai_compatible"] = "fake"
     llm_base_url: str = ""
     llm_api_key: SecretStr = SecretStr("")
+    llm_extra: dict[str, Any] = Field(default_factory=dict)
+    """Provider-specific request fields, such as {"reasoning_effort": "none"}."""
+    llm_max_calls_per_day: int = 400
+    llm_cache_dir: str = ".cache/llm"
+    llm_ledger: str = "eval/cost_log.jsonl"
     model_fast: str = ""
     model_strong: str = ""
     port: int = 7860
