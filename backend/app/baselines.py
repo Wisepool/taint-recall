@@ -89,7 +89,7 @@ def match_id_fields(conn: sqlite3.Connection, event: ChangeEvent) -> Decisions:
     return interventions(conn, approvals | payments | facts | payments_under(conn, approvals))
 
 
-def _possible_approvals(
+def possible_approvals(
     conn: sqlite3.Connection, vendor_id: str
 ) -> tuple[dict[str, set[str]], dict[str, sqlite3.Row]]:
     """Map each of a vendor's live invoices to the approvals that could cover it."""
@@ -136,7 +136,7 @@ def rules_engine(conn: sqlite3.Connection, event: ChangeEvent) -> Decisions:
     vendor_id = conn.execute(
         "SELECT vendor_id FROM invoices WHERE id = ?", (event.record_id,)
     ).fetchone()[0]
-    possible, approvals = _possible_approvals(conn, vendor_id)
+    possible, approvals = possible_approvals(conn, vendor_id)
     amounts = dict(
         conn.execute("SELECT id, amount_cents FROM invoices WHERE vendor_id = ?", (vendor_id,))
         .fetchall()

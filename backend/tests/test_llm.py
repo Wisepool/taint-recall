@@ -147,8 +147,10 @@ def test_agent_uses_tools_then_answers():
 
 
 def test_agent_accepts_plain_json_and_recovers_from_one_bad_answer():
-    _, run = agent([fake_response("I think so"), fake_response('{"verdict": "yes"}')])
+    client, run = agent([fake_response("I think so"), fake_response('{"verdict": "yes"}')])
     assert run().answer.verdict == "yes"
+    assert "response_format" not in client.requests[0].extra
+    assert "response_format" in client.requests[1].extra
 
 
 def test_agent_gives_up_after_two_bad_answers():
@@ -157,13 +159,21 @@ def test_agent_gives_up_after_two_bad_answers():
         run()
 
 
+def test_repeated_identical_calls_are_not_run_again():
+    call = fake_response("", ("get_record", {"record_id": "APR-B"}))
+    _, run = agent([call, call, fake_response("", (SUBMIT, {"verdict": "yes"}))])
+    first, second = run().tool_uses
+    assert json.loads(first.result)["ok"] and "already made" in second.result
+
+
 def test_agent_cannot_loop_forever():
     call = fake_response("", ("get_record", {"record_id": "APR-B"}))
     client, run = agent([call] * 50, max_tool_calls=3)
     with pytest.raises(NoValidAnswer):
         run()
     assert len(client.requests) == 5
-    assert [t["function"]["name"] for t in client.requests[-1].tools] == [SUBMIT]
+    assert client.requests[-1].tools == ()
+    assert client.requests[-1].extra["response_format"]["type"] == "json_schema"
 
 
 @pytest.mark.parametrize(

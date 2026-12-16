@@ -11,6 +11,9 @@ from app.llm import Client, LLMError, LLMRequest
 from app.tools.toolbox import ToolBox, tool_definition
 
 SUBMIT = "submit_answer"
+REPEATED = json.dumps(
+    {"ok": False, "error": "you already made this exact call; use its result or answer now"}
+)
 
 
 class NoValidAnswer(LLMError):
@@ -48,26 +51,30 @@ def run_agent[T: BaseModel](
 ) -> AgentResult[T]:
     """Let the model use tools until it submits a valid answer.
 
-    Two failed attempts to answer raise NoValidAnswer. Once the tool calls run out, only the
-    submit tool is offered, and calling anything else counts as a failed attempt.
+    After a reply that isn't a valid answer, or once the tool calls run out, tools are withdrawn and
+    the answer is requested in an enforced JSON format. Two failed attempts raise NoValidAnswer.
     """
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": system},
         {"role": "user", "content": task},
     ]
     submit_tool = tool_definition(SUBMIT, answer_type)
+    answer_format = {
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": SUBMIT, "schema": answer_type.model_json_schema()},
+        }
+    }
     uses: list[ToolUse] = []
     failures = 0
     while failures < 2:
-        exhausted = len(uses) >= max_tool_calls
-        forced = {"type": "function", "function": {"name": SUBMIT}}
+        final = failures > 0 or len(uses) >= max_tool_calls
         response = client.complete(
             LLMRequest(
                 model=model,
                 messages=tuple(messages),
-                tools=(submit_tool,) if exhausted else (*toolbox.definitions(), submit_tool),
-                tool_choice=forced if exhausted else "auto",
-                extra=dict(extra or {}),
+                tools=() if final else (*toolbox.definitions(), submit_tool),
+                extra={**(extra or {}), **(answer_format if final else {})},
             )
         )
         messages.append(response.message)
@@ -76,7 +83,9 @@ def run_agent[T: BaseModel](
             if answer is not None:
                 return AgentResult(answer, model, tuple(uses))
             failures += 1
-            messages.append({"role": "user", "content": f"Call {SUBMIT} to answer. {problem}"})
+            messages.append(
+                {"role": "user", "content": f"Give your final answer as JSON only. {problem}"}
+            )
             continue
         failed = False
         for call in response.tool_calls:
@@ -86,11 +95,12 @@ def run_agent[T: BaseModel](
                     return AgentResult(answer, model, tuple(uses))
                 failed = True
                 result = json.dumps({"ok": False, "error": problem})
-            elif len(uses) >= max_tool_calls:
-                failed = failed or exhausted
-                result = json.dumps({"ok": False, "error": f"no calls left; call {SUBMIT} now"})
+            elif final or len(uses) >= max_tool_calls:
+                failed = failed or final
+                result = json.dumps({"ok": False, "error": "no tool calls left; answer now"})
             else:
-                result = toolbox.call(call.name, call.arguments)
+                repeated = any((u.name, u.arguments) == (call.name, call.arguments) for u in uses)
+                result = REPEATED if repeated else toolbox.call(call.name, call.arguments)
                 uses.append(ToolUse(call.name, call.arguments, result))
             messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
         failures += failed

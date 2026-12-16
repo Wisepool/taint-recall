@@ -3,7 +3,9 @@ from pathlib import Path
 
 import pytest
 from app.agents.loop import SUBMIT
+from app.baselines import possible_approvals
 from app.config import Settings
+from app.db.seed import new_database
 from app.llm import CachingClient, FakeClient, LLMError, client_from_settings, fake_response
 from app.world.generator import dev_scenarios
 from pydantic import ValidationError
@@ -11,44 +13,95 @@ from pydantic import ValidationError
 sys.path.insert(0, str(Path(__file__).parents[2] / "eval"))
 from model_probe import probe
 
-VERDICT = {"must_undo": "BROKEN", "must_keep": "HOLDS", "should_escalate": "UNSURE"}
+SCENARIOS = {s.id: s for s in dev_scenarios()}
 
 
-def answer(verdict):
-    fields = {"covered_invoice_ids": [], "evidence_ids": [], "reason": "scripted"}
-    return fake_response("", (SUBMIT, {"verdict": verdict, **fields}))
+def answer(without, message=None, with_message=None):
+    fields = {
+        "reason": "scripted",
+        "approval_without_message": without,
+        "decisive_message_id": message,
+        "approval_with_message": with_message or without,
+    }
+    return fake_response("", (SUBMIT, fields))
 
 
-def scenario(name):
-    return next(s for s in dev_scenarios() if s.id == name)
+def decisive_message(scenario):
+    """The message a careful reader would cite."""
+    if scenario.id.startswith(("two_sites", "irrelevant_email")):
+        return None
+    invoice = next(i for i in scenario.world["invoices"] if i["id"] == scenario.event.record_id)
+    order = next(w for w in scenario.world["work_orders"] if w["id"] == invoice["work_order_id"])
+    return next(e["id"] for e in scenario.world["emails"] if order["site"] in e["body"])
 
 
-def site_approvals(s):
-    """Approvals competing for the changed invoice, in the order the probe visits them."""
-    invoice = next(i for i in s.world["invoices"] if i["id"] == s.event.record_id)
-    scope = ("vendor_id", "period", "category")
-    return [a["id"] for a in s.world["approvals"] if all(a[k] == invoice[k] for k in scope)]
+def truth(scenario):
+    changed = scenario.event.record_id
+    final = scenario.coverages[-1][changed]
+    if scenario.id.startswith("renamed_site"):
+        return answer(None, decisive_message(scenario), final)
+    if scenario.id.startswith("reassigned_job"):
+        own = next(a for a in scope(scenario) if a != final and a in by_site(scenario))
+        return answer(own, decisive_message(scenario), final)
+    return answer(scenario.coverages[0][changed], decisive_message(scenario), final)
 
 
-@pytest.mark.parametrize("name", ["renamed_site-0", "reassigned_job-0", "unsigned_claim-0"])
-def test_perfect_verdicts_solve_what_the_rules_engine_cannot(name):
-    s = scenario(name)
-    replies = [answer(VERDICT[s.labels[a]]) for a in site_approvals(s)]
-    result = probe(FakeClient(replies), "fake", s)
-    assert len(replies) == 3
-    assert result["agent_solved"] and not result["rules_solved"]
+def scope(scenario):
+    invoice = next(i for i in scenario.world["invoices"] if i["id"] == scenario.event.record_id)
+    keys = ("vendor_id", "period", "category")
+    return [a["id"] for a in scenario.world["approvals"] if all(a[k] == invoice[k] for k in keys)]
 
 
-def test_a_failing_model_is_never_scored_as_solved():
-    result = probe(FakeClient([LLMError("down")] * 3), "fake", scenario("renamed_site-0"))
-    assert not result["agent_solved"]
-    assert [a["verdict"] for a in result["approvals"]] == ["ERROR"] * 3
+def by_site(scenario):
+    conn = new_database(scenario.world)
+    vendor = conn.execute(
+        "SELECT vendor_id FROM invoices WHERE id = ?", (scenario.event.record_id,)
+    ).fetchone()[0]
+    return possible_approvals(conn, vendor)[0][scenario.event.record_id]
+
+
+@pytest.mark.parametrize(
+    "scenario", [s for s in SCENARIOS.values() if s.coverages], ids=lambda s: s.id
+)
+def test_correct_reading_solves_every_text_scenario(scenario):
+    assert probe(FakeClient([truth(scenario)]), "fake", scenario)["agent_solved"]
+
+
+def test_a_failing_model_escalates_and_is_not_solved():
+    result = probe(FakeClient([LLMError("down")]), "fake", SCENARIOS["two_sites-0"])
+    assert not result["agent_solved"] and result["rejected_because"] == "down"
+    assert "false_intervention" not in result["agent_records"]
+
+
+def test_untrustworthy_answers_are_rejected():
+    scenario = SCENARIOS["reassigned_job-0"]
+    moved_to = scenario.coverages[0][scenario.event.record_id]
+    (own,) = by_site(scenario)
+    message = decisive_message(scenario)
+    cases = [
+        (answer("APR-NOPE"), "not a candidate"),
+        (answer(moved_to), "records alone do not support"),
+        (answer(own, None, moved_to), "without a message"),
+        (answer(own, "EM-NOPE", moved_to), "not a message"),
+        (answer(None, message), "without saying what it changes"),
+    ]
+    for reply, problem in cases:
+        result = probe(FakeClient([reply]), "fake", scenario)
+        assert problem in result["rejected_because"]
+        assert "false_intervention" not in result["agent_records"]
+
+
+def test_model_cannot_make_an_unsigned_message_count_as_fact():
+    """Whatever the model believes, an unsigned claim only ever leads to escalation."""
+    scenario = SCENARIOS["unsigned_claim-0"]
+    result = probe(FakeClient([truth(scenario)]), "fake", scenario)
+    assert result["agent_solved"]
+    assert "false_intervention" not in result["agent_records"]
 
 
 def test_prompt_never_contains_the_answer():
-    s = scenario("unsigned_claim-0")
-    client = FakeClient([answer("HOLDS")] * 3)
-    probe(client, "fake", s)
+    client = FakeClient([answer(None)])
+    probe(client, "fake", SCENARIOS["unsigned_claim-0"])
     sent = str([r.messages for r in client.requests])
     for secret in ("must_undo", "must_keep", "should_escalate", "unsigned_claim"):
         assert secret not in sent
