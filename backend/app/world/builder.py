@@ -116,6 +116,37 @@ class WorldBuilder:
             amount_cents=amount_cents, memo=memo, status=status,
         )  # fmt: skip
 
+    def condition(
+        self, kind: str, vendor_id: str, period: str, category: str, scope_text: str,
+        conditions: dict[str, object], *, linked_ids: tuple[str, ...] = (),
+    ) -> str:  # fmt: skip
+        """Add an approval that rests on something other than a spending cap."""
+        return self.add(
+            "approvals", "APR", None, type=kind, scope_text=scope_text,
+            conditions_json=canonical_json(conditions), cap_cents=None, currency="USD",
+            vendor_id=vendor_id, period=period, category=category,
+            linked_ids=canonical_json(sorted(linked_ids)), status="approved",
+            approved_at=f"{period}-05T09:00:00Z", reconfirmed_at=None,
+        )  # fmt: skip
+
+    def purchase_order(
+        self, vendor_id: str, period: str, category: str, amount_cents: int
+    ) -> str:  # fmt: skip
+        return self.add(
+            "purchase_orders", "PO", None, vendor_id=vendor_id, amount_cents=amount_cents,
+            currency="USD", period=period, category=category, status="open",
+        )  # fmt: skip
+
+    def bank_entry(self, payment_id: str) -> str:
+        return self.add("bank_entries", "BNK", None, payment_id=payment_id, status="queued")
+
+    def fact(self, text: str, vendor_id: str, source_ids: tuple[str, ...]) -> str:
+        return self.add(
+            "agent_memory", "MEM", None, fact=text, claim_json=canonical_json(
+                {"vendor_id": vendor_id}
+            ), source_ids=canonical_json(sorted(source_ids)), confidence_pct=90, status="active",
+        )  # fmt: skip
+
     def note(self, vendor_id: str, body: str, *, subject_id: str | None = None) -> str:
         return self.add(
             "vendor_notes", "NOTE", None, vendor_id=vendor_id, subject_id=subject_id, body=body

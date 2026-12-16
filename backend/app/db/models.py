@@ -10,6 +10,7 @@ RECORD_TABLES = (
     "invoices",
     "approvals",
     "payments",
+    "bank_entries",
     "vendor_notes",
     "emails",
     "agent_memory",
@@ -17,7 +18,7 @@ RECORD_TABLES = (
 )
 """Tables covered by snapshots and the integrity proof, in insertion order."""
 
-DECISION_TABLES = ("approvals", "payments", "agent_memory")
+DECISION_TABLES = ("approvals", "payments", "bank_entries", "agent_memory")
 """Tables whose rows a recall may change, so each row has a ground-truth label."""
 
 SCHEMA = """
@@ -63,6 +64,11 @@ CREATE TABLE payments (
   amount_cents INTEGER CHECK (amount_cents >= 0), memo TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('scheduled', 'held', 'settled')),
   CHECK (status <> 'settled' OR amount_cents IS NOT NULL)
+) STRICT;
+-- One line of the file sent to the bank for a scheduled payment.
+CREATE TABLE bank_entries (
+  id TEXT PRIMARY KEY, payment_id TEXT NOT NULL REFERENCES payments(id),
+  status TEXT NOT NULL CHECK (status IN ('queued', 'pulled'))
 ) STRICT;
 CREATE TABLE vendor_notes (
   id TEXT PRIMARY KEY, vendor_id TEXT NOT NULL REFERENCES vendors(id),

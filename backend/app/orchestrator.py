@@ -1,14 +1,24 @@
 """Runs a recall from change to plan. Any doubt or failure ends in escalation, not a guess."""
 
+import json
 import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from app.agents.decider import check_coverage, could_breach, decide, find_breaches, possible_truths
+from app.agents.basis import (
+    INVESTIGATOR_PROMPT,
+    REVIEWER_PROMPT,
+    Basis,
+    Verdict,
+    messages_for,
+    read_basis,
+    settle,
+)
+from app.agents.decider import check_coverage, could_breach, decide, possible_truths
 from app.agents.injection import flag_injections
-from app.agents.investigator import Coverage, investigate
+from app.agents.investigator import Coverage, candidate_approvals, investigate
 from app.agents.loop import AgentResult, run_cascade
 from app.agents.remediator import Plan, build_plan
 from app.agents.reviewer import Reading, changes_coverage, review_message, supports
@@ -20,9 +30,16 @@ from app.agents.scout import (
     job_site,
     messages_about,
 )
-from app.baselines import Decisions
+from app.baselines import Decisions, interventions
+from app.conditions import (
+    find_breaches,
+    find_failures,
+    poisoned_facts,
+    unrecorded_approvals,
+    with_dependents,
+)
 from app.db.snapshot import take_snapshot
-from app.events import ChangeEvent, FieldEdit, InvalidEvent, apply_event
+from app.events import ChangeEvent, FieldEdit, RecordVoid, SourcePoisoned, apply_event
 from app.llm import Client, LLMError
 
 Emit = Callable[[dict[str, Any]], None]
@@ -35,6 +52,10 @@ class Models:
     fast: str
     strong: str = ""
     extra: dict[str, Any] = field(default_factory=dict)
+    review: bool = True
+    """Set to False only to measure what the independent reviewer contributes."""
+    implicit: bool = True
+    """Set to False only to measure what finding approvals without a link contributes."""
 
 
 @dataclass(frozen=True)
@@ -56,6 +77,18 @@ class Recall:
     trace: list[dict[str, Any]]
 
 
+@dataclass
+class _Finding:
+    """What the part of the run that reads text concluded."""
+
+    decisions: Decisions = field(default_factory=dict)
+    reasons: dict[str, str] = field(default_factory=dict)
+    answer: Coverage | None = None
+    doubt: str = ""
+    used_model: bool = False
+    used_strong: bool = False
+
+
 def recall(
     conn: sqlite3.Connection,
     event: ChangeEvent,
@@ -64,8 +97,6 @@ def recall(
     emit: Emit | None = None,
 ) -> Recall:
     """Write the change, work out what depends on it and build a plan. Applies nothing."""
-    if not isinstance(event, FieldEdit) or event.table != "invoices":
-        raise InvalidEvent("only invoice edits are supported so far")
     trace: list[dict[str, Any]] = []
 
     def step(agent: str, message: str, **data: Any) -> None:
@@ -78,37 +109,124 @@ def recall(
 
     before = take_snapshot(conn)
     old_value = apply_event(conn, event)
-    invoice_id = event.record_id
+    changed = event.field if isinstance(event, FieldEdit) else event.kind.replace("_", " ")
     step(
-        "change", f"{invoice_id}: {event.field} changed", old=old_value, new=event.new_value,
-        records=len(before),
+        "change", f"{event.record_id}: {changed}", old=old_value, records=len(before),
+        new=event.new_value if isinstance(event, FieldEdit) else changed,
     )  # fmt: skip
     flagged = flag_injections(conn)
     if flagged:
         step("guard", "Some record text looks like instructions to an AI. Ignored.", ids=flagged)
-    candidates = gather(conn, invoice_id)
+    candidates = gather(conn, event)
     step("scout", f"Gathered {len(candidates)} records", ids=[c.record_id for c in candidates])
 
-    answer: Coverage | None = None
-    doubt, used_model, used_strong = "", False, False
-    if could_breach(conn, invoice_id):
-        used_model = True
-        answer, doubt, used_strong = _read_evidence(conn, event, client, models, step)
+    failures = find_failures(conn, event)
+    step("decider", f"{len(failures)} recorded conditions fail", reasons=failures)
+    if isinstance(event, SourcePoisoned):
+        for fact in poisoned_facts(conn, event):
+            if fact["id"] not in failures:
+                step("decider", f"{fact['id']} has another sound source, so it stays. Flagged.")
+        finding = _find_basis(conn, event, failures, client, models, step)
+    elif isinstance(event, RecordVoid) or event.table == "invoices":
+        finding = _find_coverage(conn, event, client, models, step)
     else:
-        step("decider", "No cap breaks whichever approval covers this invoice. No model needed.")
+        finding = _Finding()
 
-    truths = possible_truths(conn, invoice_id, answer, trusted=not doubt)
-    decisions = decide(conn, invoice_id, truths) if used_model else {}
-    evidence = _explain(conn, invoice_id, decisions, truths, answer, doubt)
+    decisions = finding.decisions | interventions(conn, with_dependents(conn, failures))
+    evidence = _explain(conn, decisions, finding.reasons | failures)
     plan = build_plan(conn, decisions, evidence)
     step(
         "remediator", f"Plan: {len(plan.changes)} to undo, {len(plan.escalations)} for a person",
         undo=[c.record_id for c in plan.changes], escalate=[e[0] for e in plan.escalations],
     )  # fmt: skip
     return Recall(
-        candidates, decisions, evidence, plan, answer, doubt, used_model, used_strong, flagged,
-        before, trace,
+        candidates, decisions, evidence, plan, finding.answer, finding.doubt, finding.used_model,
+        finding.used_strong, flagged, before, trace,
     )  # fmt: skip
+
+
+def _find_coverage(
+    conn: sqlite3.Connection, event: ChangeEvent, client: Client, models: Models, step: Any
+) -> _Finding:
+    """Work out which spending cap covers the invoice, and whether it still holds."""
+    invoice_id = event.record_id
+    if not models.implicit:
+        linked = {
+            a["id"]
+            for a in candidate_approvals(conn, invoice_id)
+            if invoice_id in json.loads(a["linked_ids"])
+        }
+        breaches = find_breaches(conn, invoice_id, linked)
+        return _Finding(interventions(conn, with_dependents(conn, breaches)), dict(breaches))
+    if not could_breach(conn, invoice_id):
+        step("decider", "No cap breaks whichever approval covers this invoice. No model needed.")
+        return _Finding()
+    answer, doubt, used_strong = _read_evidence(conn, event, client, models, step)
+    truths = possible_truths(conn, invoice_id, answer, trusted=not doubt)
+    reasons = find_breaches(conn, invoice_id, truths)
+    cited = answer.decisive_message_id if answer else None
+    for approval_id in reasons:
+        if answer and cited and approval_id == answer.approval_with_message:
+            reasons[approval_id] += f", according to {cited}"
+        if len(truths) > 1:
+            reasons[approval_id] += "; which approval applies is unsettled"
+            reasons[approval_id] += f" ({doubt})" if doubt else ""
+    return _Finding(
+        decide(conn, invoice_id, truths), reasons, answer, doubt, True, used_strong
+    )  # fmt: skip
+
+
+def _find_basis(
+    conn: sqlite3.Connection, event: SourcePoisoned, failures: dict[str, str], client: Client,
+    models: Models, step: Any,
+) -> _Finding:  # fmt: skip
+    """Check approvals that never recorded what they relied on against the emails about them."""
+    finding = _Finding()
+    for approval_id, fact in unrecorded_approvals(conn, event, failures).items():
+        if not models.implicit:
+            break
+        verdict, why = _settle_basis(conn, approval_id, fact["fact"], client, models, step, finding)
+        step("verifier", f"{approval_id}: {verdict.replace('_', ' ')}", why=why)
+        affected = with_dependents(conn, {approval_id})
+        if verdict == "the_fact":
+            finding.decisions |= interventions(conn, affected)
+            finding.reasons[approval_id] = f"{approval_id} relied on {fact['id']}, {why}"
+        elif verdict == "unsettled":
+            finding.decisions |= dict.fromkeys(affected, "escalate")
+            finding.reasons[approval_id] = (
+                f"{approval_id} may have relied on {fact['id']}, but this is unsettled ({why})"
+            )
+            finding.doubt = why
+    return finding
+
+
+def _settle_basis(
+    conn: sqlite3.Connection, approval_id: str, fact: str, client: Client, models: Models,
+    step: Any, finding: _Finding,
+) -> tuple[Verdict, str]:  # fmt: skip
+    messages = messages_for(conn, approval_id)
+    if len(messages) > MAX_MESSAGES:
+        return "unsettled", "there are too many messages about this vendor to review"
+    readings = []
+    for message in messages:
+        finding.used_model = True
+        pair: list[Basis | None] = [None, None]
+        roles = [("investigator", INVESTIGATOR_PROMPT), ("reviewer", REVIEWER_PROMPT)]
+        for i, (role, prompt) in enumerate(roles if models.review else roles[:1]):
+            try:
+                reading = read_basis(
+                    client, models.fast, prompt, conn, approval_id, fact, message,
+                    extra=models.extra,
+                )  # fmt: skip
+            except LLMError as error:
+                step(role, "No usable answer", id=message.id, error=str(error))
+                return "unsettled", f"the {role} failed: {error}"
+            step(
+                role, f"Read {message.id} for {approval_id}", id=message.id, **reading.model_dump()
+            )
+            pair[i] = reading
+        readings.append((message, pair[0], pair[1]))
+    return settle(readings)
 
 
 def _read_evidence(
@@ -147,6 +265,8 @@ def _read_evidence(
         if problem:
             step("verifier", "Answer rejected", problem=problem)
             return None, problem, used_strong
+        if not models.review:
+            return answer, "", used_strong
         if readings is None:
             if len(messages) > MAX_MESSAGES:
                 return answer, "there are too many messages about this job to review", used_strong
@@ -199,24 +319,18 @@ def _disputed(
 
 
 def _explain(
-    conn: sqlite3.Connection, invoice_id: str, decisions: Decisions, truths: set[str],
-    answer: Coverage | None, doubt: str,
-) -> dict[str, str]:  # fmt: skip
-    """Write the decisive arithmetic for every affected record."""
-    breaches = find_breaches(conn, invoice_id, truths)
-    approval_of = dict(conn.execute("SELECT id, approval_id FROM payments").fetchall())
+    conn: sqlite3.Connection, decisions: Decisions, reasons: dict[str, str]
+) -> dict[str, str]:
+    """Give every affected record the decisive reason, inherited from what it depends on."""
+    parents = dict(conn.execute("SELECT id, approval_id FROM payments").fetchall())
+    parents |= dict(conn.execute("SELECT id, payment_id FROM bank_entries").fetchall())
+    paid = {row[0] for row in conn.execute("SELECT id FROM payments WHERE status = 'settled'")}
+    paid |= {parents[payment_id] for payment_id in paid}
     evidence = {}
     for record_id, decision in decisions.items():
-        approval_id = approval_of.get(record_id, record_id)
-        total, cap = breaches[approval_id]
-        text = f"{approval_id} would cover {total} cents against a cap of {cap} cents"
-        if answer and answer.decisive_message_id and approval_id == answer.approval_with_message:
-            text += f", according to {answer.decisive_message_id}"
-        if decision == "escalate":
-            settled = len(truths) == 1
-            text += (
-                "; money has already left" if settled else "; which approval applies is unsettled"
-            )
-            text += f" ({doubt})" if doubt else ""
-        evidence[record_id] = text + "."
+        source = record_id
+        while source not in reasons:
+            source = parents[source]
+        left = decision == "escalate" and bool({record_id, source} & paid)
+        evidence[record_id] = reasons[source] + ("; money has already left." if left else ".")
     return evidence

@@ -15,6 +15,7 @@ from app.integrity import IntegrityProof, prove_only_changed
 UNDO_STATUS = {
     "approvals": ("approved", "pending_reapproval"),
     "payments": ("scheduled", "held"),
+    "bank_entries": ("queued", "pulled"),
     "agent_memory": ("active", "quarantined"),
 }
 """The only status change an undo may make in each table."""

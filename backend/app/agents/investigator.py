@@ -65,10 +65,10 @@ class Coverage(BaseModel):
 
 
 def candidate_approvals(conn: sqlite3.Connection, invoice_id: str) -> list[dict[str, Any]]:
-    """Approvals for the same vendor that share the invoice's period and category, or link it."""
+    """Spending caps for the same vendor that share the invoice's period and category, or link it."""
     rows = conn.execute(
         "SELECT a.* FROM approvals a JOIN invoices i ON i.vendor_id = a.vendor_id "
-        "WHERE i.id = ? ORDER BY a.id",
+        "WHERE i.id = ? AND a.type = 'spend_cap' ORDER BY a.id",
         (invoice_id,),
     ).fetchall()
     invoice = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()

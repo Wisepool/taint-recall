@@ -1,11 +1,12 @@
 import json
 
 import pytest
-from app.agents import investigator, reviewer
+from app.agents import basis, investigator, reviewer
+from app.agents.decider import covering_by_records
 from app.agents.injection import flag_injections
 from app.agents.loop import SUBMIT
 from app.agents.remediator import apply_plan, restore_run
-from app.baselines import complete, possible_approvals
+from app.baselines import complete
 from app.config import Settings
 from app.db.seed import new_database
 from app.db.snapshot import take_snapshot
@@ -24,8 +25,9 @@ def by_records(scenario):
     """What the structured records alone say covers the changed invoice."""
     conn = new_database(scenario.world)
     invoice_id = scenario.event.record_id
-    vendor = conn.execute("SELECT vendor_id FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
-    return possible_approvals(conn, vendor[0])[0][invoice_id]
+    if conn.execute("SELECT 1 FROM invoices WHERE id = ?", (invoice_id,)).fetchone() is None:
+        return set()
+    return covering_by_records(conn, invoice_id)
 
 
 def decisive_message(scenario):
@@ -45,12 +47,14 @@ class Reader:
         self._answer = answer or self._truth(scenario)
         self._effect = effect
         self._decisive = decisive_message(scenario)
+        self._scenario = scenario
+        self._down = isinstance(answer, Exception)
         self._place = self._answer_place(scenario)
 
     @staticmethod
     def _answer_place(scenario):
         """The place named in the approval that ends up covering the job."""
-        if not scenario.coverages:
+        if not scenario.coverages or scenario.id.startswith("unclear_approval"):
             return ""
         final = scenario.coverages[-1][scenario.event.record_id]
         approval = next(a for a in scenario.world["approvals"] if a["id"] == final)
@@ -61,7 +65,7 @@ class Reader:
         records = by_records(scenario)
         without = next(iter(records)) if len(records) == 1 else None
         message = decisive_message(scenario)
-        final = scenario.coverages[-1][scenario.event.record_id] if scenario.coverages else without
+        final = scenario.coverages[-1][scenario.event.record_id] if message else without
         return {
             "reason": "scripted",
             "approval_without_message": without,
@@ -76,6 +80,8 @@ class Reader:
             if isinstance(self._answer, Exception):
                 raise self._answer
             return fake_response("", (SUBMIT, self._answer))
+        if system in (basis.INVESTIGATOR_PROMPT, basis.REVIEWER_PROMPT):
+            return self._basis(system, json.loads(task))
         assert system == reviewer.SYSTEM_PROMPT
         body = json.loads(task)["message"]
         decisive = self._decisive is not None and body == self._decisive["body"]
@@ -85,6 +91,27 @@ class Reader:
         place = self._place if effect != "none" else ""
         reading = {"effect": effect, "quote": body[:30], "other_place": place}
         return fake_response(json.dumps(reading))
+
+    def _basis(self, system, task):
+        """Read why an approval was given, using the answer key."""
+        reviewing = system == basis.REVIEWER_PROMPT
+        if reviewing and isinstance(self._effect, Exception):
+            raise self._effect
+        if not reviewing and self._down:
+            raise self._answer
+        category, body = task["approval"]["category"], task["message"]
+        relied = "not_stated"
+        if category in body:
+            approval = next(
+                a for a in self._scenario.world["approvals"]
+                if a["scope_text"] == task["approval"]["approval"]
+            )  # fmt: skip
+            kept = self._scenario.labels[approval["id"]] == "must_keep"
+            relied = "something_else" if kept else "the_fact"
+            if reviewing and self._effect:
+                relied = "the_fact" if kept else "something_else"
+        quote = body[:30] if relied != "not_stated" else ""
+        return fake_response(json.dumps({"quote": quote, "relied_on": relied}))
 
 
 def run(scenario, client=None):
@@ -219,11 +246,11 @@ def test_prompts_never_contain_the_answer():
         assert secret not in sent
 
 
-def test_unsupported_events_change_nothing():
+def test_invalid_events_change_nothing():
     conn = new_database(demo_scenario().world)
     before = take_snapshot(conn)
     with pytest.raises(InvalidEvent):
-        recall(conn, RecordVoid(record_id="INV-104"), FakeClient([]), MODELS)
+        recall(conn, RecordVoid(record_id="INV-9"), FakeClient([]), MODELS)
     assert take_snapshot(conn) == before
 
 

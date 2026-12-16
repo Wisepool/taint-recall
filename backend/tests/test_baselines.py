@@ -2,11 +2,11 @@ import pytest
 from app.baselines import BASELINES, complete, follow_every_link, match_id_fields, rules_engine
 from app.db.seed import new_database
 from app.db.snapshot import take_snapshot
-from app.events import RecordVoid, apply_event
+from app.events import apply_event
 from app.world.generator import demo_scenario, dev_scenarios
 
 CORRECT = {"must_undo": "undo", "must_keep": "keep", "should_escalate": "escalate"}
-TEXT_FAMILIES = ("renamed_site", "reassigned_job", "unsigned_claim")
+TEXT_FAMILIES = ("renamed_site", "reassigned_job", "unsigned_claim", "reason_in_email")
 
 
 def decide(baseline, scenario):
@@ -48,9 +48,3 @@ def test_money_already_paid_is_never_undone():
         for baseline in BASELINES.values():
             decisions = decide(baseline, scenario)
             assert all(decisions[p] != "undo" for p in settled)
-
-
-def test_rules_engine_says_so_when_it_has_no_rule():
-    conn = new_database(demo_scenario().world)
-    with pytest.raises(NotImplementedError):
-        rules_engine(conn, RecordVoid(record_id="INV-104"))

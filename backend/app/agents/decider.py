@@ -6,11 +6,16 @@ The model says what a message would change. Whether the message is trusted is lo
 import sqlite3
 
 from app.agents.investigator import Coverage, candidate_approvals
-from app.baselines import Decisions, interventions, payments_under, possible_approvals
+from app.baselines import Decisions, interventions
+from app.conditions import find_breaches, possible_approvals, with_dependents
 
 
-def _vendor_of(conn: sqlite3.Connection, invoice_id: str) -> str:
-    return conn.execute("SELECT vendor_id FROM invoices WHERE id = ?", (invoice_id,)).fetchone()[0]
+def covering_by_records(conn: sqlite3.Connection, invoice_id: str) -> set[str]:
+    """Return the approvals the records alone allow, ignoring every message."""
+    vendor_id = conn.execute(
+        "SELECT vendor_id FROM invoices WHERE id = ?", (invoice_id,)
+    ).fetchone()[0]
+    return possible_approvals(conn, vendor_id, include=invoice_id)[0].get(invoice_id, set())
 
 
 def check_coverage(conn: sqlite3.Connection, invoice_id: str, answer: Coverage) -> str:
@@ -19,9 +24,8 @@ def check_coverage(conn: sqlite3.Connection, invoice_id: str, answer: Coverage) 
     for approval_id in (answer.approval_without_message, answer.approval_with_message):
         if approval_id is not None and approval_id not in candidates:
             return f"{approval_id} is not a candidate approval"
-    by_records = possible_approvals(conn, _vendor_of(conn, invoice_id))[0].get(invoice_id, set())
     without = answer.approval_without_message
-    if without is not None and without not in by_records:
+    if without is not None and without not in covering_by_records(conn, invoice_id):
         return f"the records alone do not support {without}"
     if answer.decisive_message_id is None:
         if answer.approval_with_message != without:
@@ -35,8 +39,10 @@ def check_coverage(conn: sqlite3.Connection, invoice_id: str, answer: Coverage) 
 
 
 def _is_signed(conn: sqlite3.Connection, message_id: str) -> bool | None:
-    """Return None if there is no such message. Vendor notes are never signed."""
-    email = conn.execute("SELECT signed FROM emails WHERE id = ?", (message_id,)).fetchone()
+    """Return None if there is no such message. Notes and malicious emails never count as signed."""
+    email = conn.execute(
+        "SELECT signed AND NOT poisoned FROM emails WHERE id = ?", (message_id,)
+    ).fetchone()
     if email:
         return bool(email[0])
     note = conn.execute("SELECT 1 FROM vendor_notes WHERE id = ?", (message_id,)).fetchone()
@@ -49,36 +55,17 @@ def possible_truths(
     """List the approvals that might cover the invoice, given what can be trusted.
 
     Pass answer=None when there is no valid answer, so every candidate is possible. Pass
-    trusted=False when a second reading disagreed, so the answer cannot rule anything out.
+    trusted=False when a second reading disagreed, so the answer cannot rule anything out. A guess
+    between approvals the records can't separate never counts as settling it.
     """
     if answer is not None and trusted:
         if answer.decisive_message_id and _is_signed(conn, answer.decisive_message_id):
             return {answer.approval_with_message or ""}
-        if answer.approval_without_message:
-            return {
-                answer.approval_without_message,
-                answer.approval_with_message or answer.approval_without_message,
-            }
+        by_records = covering_by_records(conn, invoice_id)
+        if by_records:
+            claimed = {answer.approval_with_message} if answer.decisive_message_id else set()
+            return by_records | {a for a in claimed if a}
     return {a["id"] for a in candidate_approvals(conn, invoice_id)}
-
-
-def find_breaches(
-    conn: sqlite3.Connection, invoice_id: str, approval_ids: set[str]
-) -> dict[str, tuple[int, int]]:
-    """Map each approval that would exceed its cap by covering this invoice to (total, cap)."""
-    possible, approvals = possible_approvals(conn, _vendor_of(conn, invoice_id))
-    amounts = dict(conn.execute("SELECT id, amount_cents FROM invoices").fetchall())
-    breaches = {}
-    for approval_id in approval_ids:
-        others = sum(
-            amounts[other]
-            for other, covering in possible.items()
-            if other != invoice_id and covering == {approval_id}
-        )
-        total, cap = others + amounts[invoice_id], approvals[approval_id]["cap_cents"]
-        if cap is not None and total > cap:
-            breaches[approval_id] = (total, cap)
-    return breaches
 
 
 def could_breach(conn: sqlite3.Connection, invoice_id: str) -> bool:
@@ -89,8 +76,7 @@ def could_breach(conn: sqlite3.Connection, invoice_id: str) -> bool:
 
 def decide(conn: sqlite3.Connection, invoice_id: str, truths: set[str]) -> Decisions:
     """Act on what is certain and escalate what depends on an unsettled fact."""
-    breached = set(find_breaches(conn, invoice_id, truths))
-    affected = breached | payments_under(conn, breached)
+    affected = with_dependents(conn, find_breaches(conn, invoice_id, truths))
     if len(truths) == 1:
         return interventions(conn, affected)
     return dict.fromkeys(affected, "escalate")
