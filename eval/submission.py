@@ -165,7 +165,7 @@ FastAPI, React
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--live-url", default="LIVE_URL (added after deployment)")
+    parser.add_argument("--live-url", default="https://taint-recall.onrender.com")
     parser.add_argument("--video-url", default="VIDEO_URL (added after upload)")
     args = parser.parse_args()
     text = render(numbers(), args.live_url, args.video_url)

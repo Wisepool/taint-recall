@@ -1,6 +1,6 @@
 """Self-test gate: drive the real web page in a headless browser and check the demo.
 
-Usage: python e2e/demo_check.py
+Usage: python e2e/demo_check.py [--url https://taint-recall.onrender.com/]
 
 Starts its own server in replay mode on port 7861 (no model is called), so the
 result does not depend on a local model. It checks the INV-104 demo end to end:
@@ -60,8 +60,8 @@ def start_server() -> subprocess.Popen[bytes]:
     sys.exit("The server did not start")
 
 
-def investigate(page: Page, preset: str) -> None:
-    page.goto(URL)
+def investigate(page: Page, preset: str, url: str = URL) -> None:
+    page.goto(url)
     page.get_by_label("Scenario").select_option(preset)
     page.wait_for_load_state("networkidle")
     page.get_by_role("button", name="Investigate", exact=True).last.click()
@@ -80,7 +80,7 @@ def plan_rows(page: Page) -> dict[str, str]:
 
 
 def check_demo(page: Page) -> list[str]:
-    investigate(page, "demo_inv104-0")
+    investigate(page, "demo_inv104-0", TARGET)
     rows = plan_rows(page)
     failures = []
     if rows.get("APR-B") != "undo":
@@ -108,7 +108,7 @@ def check_demo(page: Page) -> list[str]:
 
 def check_memory(page: Page) -> list[str]:
     preset = "poisoned_email-0"
-    investigate(page, preset)
+    investigate(page, preset, TARGET)
     rows = plan_rows(page)
     labels = preset_scenario(preset).labels
     wanted = {
@@ -121,8 +121,14 @@ def check_memory(page: Page) -> list[str]:
     return [] if rows == wanted else [f"{preset}: plan {rows} differs from answer key {wanted}"]
 
 
+TARGET = URL
+
+
 def main() -> int:
-    server = start_server()
+    global TARGET
+    live = sys.argv[sys.argv.index("--url") + 1] if "--url" in sys.argv else None
+    TARGET = live.rstrip("/") + "/" if live else URL
+    server = None if live else start_server()
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
@@ -130,7 +136,8 @@ def main() -> int:
             failures = check_demo(page) + check_memory(page)
             browser.close()
     finally:
-        server.terminate()
+        if server:
+            server.terminate()
     for failure in failures:
         print("FAIL", failure)
     print("Demo check passed" if not failures else f"Demo check failed: {len(failures)} problem(s)")

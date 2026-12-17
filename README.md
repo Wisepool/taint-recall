@@ -25,8 +25,9 @@ cleaning spend at $1,200, and the job's site is only written in free text. Follo
 APR-A (wrong) and misses APR-B. Taint Recall keeps APR-A, undoes APR-B, holds APR-B's scheduled
 payment, and shows 250 of 250 unrelated records unchanged.
 
-Live app: *link added at deployment*. Pick a preset, or edit any invoice field yourself, then
-press **Investigate**.
+Live app: **https://taint-recall.onrender.com** (free hosting: the first visit after a quiet spell
+can take about a minute to wake up). Pick a preset, or edit any invoice field yourself, then press
+**Investigate**. Without a hosted model, runs replay recorded model answers and say so.
 
 ## Quickstart
 
