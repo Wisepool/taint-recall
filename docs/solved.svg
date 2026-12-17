@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 162" width="640" height="162" role="img" aria-label="Scenarios solved (development set)" font-family="system-ui, sans-serif">
+<rect width="640" height="162" fill="#ffffff"/>
+<text x="0" y="22" font-size="15" font-weight="600" fill="#191919">Scenarios solved (development set)</text>
+<line x1="190" x2="190" y1="38" y2="150" stroke="#666666" stroke-width="1"/>
+<text x="180" y="60" font-size="13" fill="#191919" text-anchor="end">B1 follow every link</text>
+<path d="M190,48 h109.3 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-109.3 z" fill="#257de0"><title>B1 follow every link: 48/161</title></path>
+<text x="311.3" y="60" font-size="13" fill="#191919">48/161</text>
+<text x="180" y="94" font-size="13" fill="#191919" text-anchor="end">B2 ID-field match</text>
+<path d="M190,82 h109.3 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-109.3 z" fill="#257de0"><title>B2 ID-field match: 48/161</title></path>
+<text x="311.3" y="94" font-size="13" fill="#191919">48/161</text>
+<text x="180" y="128" font-size="13" fill="#191919" text-anchor="end">B3 rules engine</text>
+<path d="M190,116 h328.8 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-328.8 z" fill="#257de0"><title>B3 rules engine: 141/161</title></path>
+<text x="530.8" y="128" font-size="13" fill="#191919">141/161</text>
+</svg>
