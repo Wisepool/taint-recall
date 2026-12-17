@@ -46,8 +46,9 @@ baselines, and a hash-chained audit log show the work.
 - Field order matters to a 4B model: asking for the verdict first fixed the coverage
   investigator, while asking for the quoted reason first fixed the reason reader (6/10 to 10/10
   on development emails).
-- Planted instructions in records: they are flagged and ignored, but an "undo everything" email
-  can still push a case to a person when it did not need one.
+- Planted instructions in records: they are flagged and never count as evidence, but an "undo
+  everything" email can still push a case to a person when it did not need one (3 of 10 held-out
+  `injection_undo` cases).
 
 ## Accomplishments that we're proud of
 On 320 held-out scenarios (seeds and wording never used to write prompts or rules): 313/320 solved,
