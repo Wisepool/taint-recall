@@ -59,7 +59,10 @@ function orderRows(result: RecallResult): Map<string, number> {
   return rowOf
 }
 
+const PLAIN = ['pays', 'pays under', 'sent to bank']
+
 function layout(result: RecallResult): { nodes: Node[]; edges: Edge[] } {
+  const source = result.graph.nodes.find((n) => n.status === 'source')?.id
   const rowOf = orderRows(result)
   const nodes = result.graph.nodes.map((node) => {
     const prefix = node.id.split('-')[0]
@@ -68,7 +71,7 @@ function layout(result: RecallResult): { nodes: Node[]; edges: Edge[] } {
     const style = STATUS[node.status]
     return {
       id: node.id,
-      position: { x: column * 320, y: row * 90 },
+      position: { x: column * 260, y: row * 100 },
       sourcePosition: Position.Right,
       targetPosition: Position.Left,
       data: {
@@ -80,6 +83,9 @@ function layout(result: RecallResult): { nodes: Node[]; edges: Edge[] } {
             <div className="text-[11px]">
               <span aria-hidden>{style.icon}</span> {style.text}
             </div>
+            {node.why && node.status !== 'source' && (
+              <div className="mt-0.5 text-[10px] leading-tight text-stone-500">{node.why}</div>
+            )}
           </div>
         ),
       },
@@ -97,7 +103,8 @@ function layout(result: RecallResult): { nodes: Node[]; edges: Edge[] } {
     id: `${edge.from}-${edge.to}`,
     source: edge.from,
     target: edge.to,
-    label: ['pays', 'pays under', 'sent to bank'].includes(edge.label) ? undefined : edge.label,
+    // The changed record's arrows are explained inside each box, so their labels never overlap.
+    label: edge.from === source || PLAIN.includes(edge.label) ? undefined : edge.label,
     labelBgStyle: { fill: '#ffffff' },
     labelStyle: { fontSize: 10, fill: '#57534e' },
     style: { stroke: '#a8a29e', strokeWidth: 1.5 },

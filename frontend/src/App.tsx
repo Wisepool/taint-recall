@@ -179,7 +179,7 @@ export default function App() {
                         <span className="font-mono font-semibold">{selected.id}</span>
                         <Badge status={selected.status} />
                       </div>
-                      {selected.why && <p>Gathered because it {selected.why}.</p>}
+                      {selected.why && <p className="text-stone-500">Gathered: {selected.why}</p>}
                       <p className="text-stone-700">{money(selected.evidence) || 'No condition of this record failed.'}</p>
                     </div>
                   )}

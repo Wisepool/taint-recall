@@ -91,7 +91,7 @@ def check_demo(page: Page) -> list[str]:
     if rows.get("PAY-B") != "undo" or "held" not in pay_b.inner_text():
         failures.append("PAY-B should be held")
     graph = page.get_by_role("figure", name="Dependency graph")
-    if "Keep" not in graph.locator(".react-flow__node", has_text="APR-A").inner_text():
+    if "Keep" not in graph.get_by_test_id("rf__node-APR-A").inner_text():
         failures.append("The graph should mark APR-A as kept")
 
     page.get_by_role("button", name="Apply plan").click()
