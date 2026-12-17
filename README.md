@@ -2,6 +2,8 @@
 
 **Undo only what a bad change actually touched.**
 
+[Live app](https://taint-recall.onrender.com) · [Demo video (2:49)](https://youtu.be/t1vyVC-jFyw) · [Architecture](docs/ARCHITECTURE.md)
+
 When a record turns out to be wrong (an invoice amount, a voided bill, an email that was
 malicious), finance teams have two bad options: roll back everything that links to it, or
 check by hand. Rolling back everything also undoes approvals and payments that were fine.

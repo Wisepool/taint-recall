@@ -77,7 +77,7 @@ ollama, qwen, playwright, docker, render
 ## Links
 - Live app: https://taint-recall.onrender.com
 - Code: https://github.com/Wisepool/taint-recall
-- Video: VIDEO_URL (added after upload)
+- Video: https://youtu.be/t1vyVC-jFyw
 
 ## Credits
 Model: Qwen3.5 4B via Ollama. Libraries and tools are credited in CREDITS.md. All data
