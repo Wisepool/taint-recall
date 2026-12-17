@@ -164,6 +164,18 @@ Reproduce: `python eval/run_eval.py` (baselines, no model), `python eval/run_eva
   replies only.
 - **Integrity.** Records are hashed (SHA-256 over canonical JSON); the audit log is hash-chained.
 
+## Error handling
+
+- Bad input (unknown records, invalid amounts, dates or currencies, protected fields) is refused
+  with a one-line reason and nothing is written.
+- Model errors are retried with backoff; a reply that breaks the JSON schema gets one more try,
+  and any open question then goes to a person. A guess never becomes an undo.
+- Each run has a call and token budget; hitting it escalates the open questions.
+- Apply is one transaction: it either writes the whole plan or nothing. Restore returns every
+  record to its exact earlier bytes, checked by hash.
+- An unexpected error reaches the page as a message naming the run, and the server logs it as one
+  JSON line with that `run_id`. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#error-handling).
+
 ## Cost controls
 
 The evaluation ran on a local model, so it cost nothing; `eval/cost_log.jsonl` logs each call's
