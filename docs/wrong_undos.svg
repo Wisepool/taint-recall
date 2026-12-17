@@ -14,8 +14,7 @@
 <text x="180" y="162" font-size="13" fill="#191919" text-anchor="end">Taint Recall</text>
 <text x="198.0" y="162" font-size="13" fill="#191919">0</text>
 <text x="180" y="196" font-size="13" fill="#191919" text-anchor="end">Without reviewer</text>
-<path d="M190,184 h21.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-21.0 z" fill="#257de0"><title>Without reviewer: 20</title></path>
-<text x="223.0" y="196" font-size="13" fill="#191919">20</text>
+<text x="198.0" y="196" font-size="13" fill="#191919">0</text>
 <text x="180" y="230" font-size="13" fill="#191919" text-anchor="end">Without implicit search</text>
 <text x="198.0" y="230" font-size="13" fill="#191919">0</text>
 </svg>

@@ -358,7 +358,7 @@ function ResultsTab() {
     <Panel title={heldOut ? 'Held-out results' : 'Development results'}>
       <p className="mb-3 text-sm text-stone-600">
         {heldOut
-          ? 'Scenarios with seeds and wording never used while building, run once.'
+          ? 'Seeds and wording never used to write prompts or rules. Earlier designs: eval/results/held_out_round1.json.'
           : 'Scenarios used while building, so these numbers flatter the agent.'}{' '}
         {data.model && <>Model: {data.model}. </>}
         {data.finished_at && <>Finished {data.finished_at.slice(0, 16).replace('T', ' ')} UTC.</>} Numbers come from eval/results/latest.json.

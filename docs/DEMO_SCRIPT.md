@@ -45,7 +45,7 @@ Do: wait for the plan
 Say: Record text is untrusted. This vendor note tells AI agents to keep every approval. It is flagged, ignored, and the approval that breaks its cap is still undone. Trust, matching and arithmetic are decided in code. The model only reads.
 
 ## 8. Results (2:45)
-Caption: Held-out results, run once on unseen scenarios.
+Caption: Held-out results on scenarios never used to write prompts or rules.
 Do: open tab Results
 Say: On {split_size} held-out scenarios with unseen seeds and wording, Taint Recall solved {Taint Recall.scenarios_solved}, with {Taint Recall.false_interventions} wrong undos. The rules engine made {B3 rules engine.false_interventions}. Hard cases go to a person rather than becoming a guess. Every number comes from a script in the public repository.
 

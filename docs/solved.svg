@@ -12,11 +12,11 @@
 <path d="M190,116 h328.5 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-328.5 z" fill="#257de0"><title>B3 rules engine: 280/320</title></path>
 <text x="530.5" y="128" font-size="13" fill="#191919">280/320</text>
 <text x="180" y="162" font-size="13" fill="#191919" text-anchor="end">Taint Recall</text>
-<path d="M190,150 h352.2 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-352.2 z" fill="#257de0"><title>Taint Recall: 300/320</title></path>
-<text x="554.2" y="162" font-size="13" fill="#191919">300/320</text>
+<path d="M190,150 h367.7 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-367.7 z" fill="#257de0"><title>Taint Recall: 313/320</title></path>
+<text x="569.7" y="162" font-size="13" fill="#191919">313/320</text>
 <text x="180" y="196" font-size="13" fill="#191919" text-anchor="end">Without reviewer</text>
-<path d="M190,184 h354.6 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-354.6 z" fill="#257de0"><title>Without reviewer: 302/320</title></path>
-<text x="556.6" y="196" font-size="13" fill="#191919">302/320</text>
+<path d="M190,184 h367.7 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-367.7 z" fill="#257de0"><title>Without reviewer: 313/320</title></path>
+<text x="569.7" y="196" font-size="13" fill="#191919">313/320</text>
 <text x="180" y="230" font-size="13" fill="#191919" text-anchor="end">Without implicit search</text>
 <path d="M190,218 h221.6 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-221.6 z" fill="#257de0"><title>Without implicit search: 190/320</title></path>
 <text x="423.6" y="230" font-size="13" fill="#191919">190/320</text>

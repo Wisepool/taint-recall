@@ -33,7 +33,7 @@ def numbers() -> dict[str, Any]:
     return {
         "split": "held-out" if held_out else "development",
         "split_note": (
-            "scenarios with seeds and wording never used while building, run once"
+            "seeds and wording never used to write prompts or rules"
             if held_out
             else "scenarios used while building, so these numbers flatter the agent"
         ),
@@ -109,8 +109,9 @@ baselines, and a hash-chained audit log show the work.
 ## Challenges we ran into
 - A strong rules baseline (B3) solves most cases. We built it anyway and report it, because the
   agent only earns its place on cases where the deciding fact is written in text.
-- Small models fill in fields before deciding; putting the verdict field first fixed a whole
-  class of wrong answers.
+- Field order matters to a 4B model: asking for the verdict first fixed the coverage
+  investigator, while asking for the quoted reason first fixed the reason reader (6/10 to 10/10
+  on development emails).
 - Planted instructions in records: they are flagged and ignored, but an "undo everything" email
   can still push a case to a person when it did not need one.
 
@@ -120,6 +121,9 @@ On {n["n"]} {n["split"]} scenarios ({n["split_note"]}): {n["solved"]}/{n["n"]} s
 {n["recall"]}, and {n["unrelated"]} unrelated records changed. On cases decided only by text,
 Taint Recall solved {n["text"]}; the rules engine solved {n["b3_text"]}. The rules engine made
 {n["b3_wrong"]} wrong undos and following every link made {n["b1_wrong"]}.
+
+This is the second design scored on this split; the first solved 300/320
+(`eval/results/held_out_round1.json`).
 
 Ablations on the same split:
 {ablations}
@@ -131,8 +135,7 @@ escalations instead of wrong undos.
 ## What's next for Taint Recall
 - Recheck coverage when a message that moved a job is later found malicious.
 - Read-only connectors for real accounting systems.
-- A stronger hosted model for approvals whose reason is only in an email, behind the same
-  verifier.
+- Fewer needless escalations from planted "undo everything" emails and renamed sites.
 
 ## Built with
 python, fastapi, sqlite, pydantic, networkx, react, typescript, vite, tailwindcss, react-flow,

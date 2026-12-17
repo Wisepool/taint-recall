@@ -54,7 +54,7 @@ def table(result: dict[str, Any]) -> str:
 def section(found: dict[str, dict[str, Any]]) -> str:
     """The README block: headline split first, clearly labelled."""
     parts = []
-    names = {"held_out": "Held-out scenarios (never used while building)", "dev": "Development"}
+    names = {"held_out": "Held-out scenarios (never used to write prompts or rules)", "dev": "Development"}
     for split, result in found.items():
         about = ", ".join(
             f"{k}: {result[k]}"

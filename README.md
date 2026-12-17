@@ -117,26 +117,26 @@ those are the costly mistakes. The baselines:
   reading any text.
 
 <!-- results:start -->
-**Held-out scenarios (never used while building)** (model: qwen3.5-4b-16k, prompts: 4b49a03a992c, code: 0ad14da, finished_at: 2026-12-17T10:12:14+00:00)
+**Held-out scenarios (never used to write prompts or rules)** (model: qwen3.5-4b-16k, prompts: 71e9bc42af44, code: d6463dc, finished_at: 2026-12-17T12:48:59+00:00)
 
 | System | Scenarios solved | Text-only cases | Wrong undos | Misses | Undo precision | Undo recall | Unrelated records changed |
 |---|---|---|---|---|---|---|---|
 | B1 follow every link | 91/320 | 7/50 | 304 | 246 | 47.4% | 59.6% | 304 of 79829 |
 | B2 ID-field match | 87/320 | 7/50 | 195 | 286 | 55.0% | 51.7% | 195 of 79829 |
 | B3 rules engine | 280/320 | 10/50 | 40 | 6 | 91.2% | 90.0% | 40 of 79829 |
-| Taint Recall | 300/320 | 38/50 | 0 | 0 | 100.0% | 93.9% | 0 of 79829 |
-| Without reviewer | 302/320 | 35/50 | 20 | 0 | 95.6% | 94.8% | 20 of 79829 |
+| Taint Recall | 313/320 | 47/50 | 0 | 0 | 100.0% | 97.0% | 0 of 79829 |
+| Without reviewer | 313/320 | 45/50 | 0 | 0 | 100.0% | 97.0% | 0 of 79829 |
 | Without implicit search | 190/320 | 7/50 | 0 | 259 | 100.0% | 57.6% | 0 of 79829 |
 
-**Development** (model: qwen3.5-4b-16k, prompts: 4b49a03a992c, code: e3ef6ec, finished_at: 2026-12-17T06:39:51+00:00)
+**Development** (model: qwen3.5-4b-16k, prompts: 71e9bc42af44, code: d6463dc, finished_at: 2026-12-17T12:45:29+00:00)
 
 | System | Scenarios solved | Text-only cases | Wrong undos | Misses | Undo precision | Undo recall | Unrelated records changed |
 |---|---|---|---|---|---|---|---|
 | B1 follow every link | 48/161 | 3/25 | 145 | 122 | 50.3% | 61.5% | 145 of 40191 |
 | B2 ID-field match | 48/161 | 3/25 | 84 | 143 | 60.2% | 53.1% | 84 of 40191 |
 | B3 rules engine | 141/161 | 5/25 | 20 | 4 | 91.5% | 90.0% | 20 of 40191 |
-| Taint Recall | 153/161 | 21/25 | 0 | 0 | 100.0% | 95.8% | 0 of 40191 |
-| Without reviewer | 151/161 | 18/25 | 12 | 6 | 94.9% | 94.1% | 12 of 40191 |
+| Taint Recall | 160/161 | 25/25 | 0 | 0 | 100.0% | 99.2% | 0 of 40191 |
+| Without reviewer | 156/161 | 22/25 | 4 | 4 | 98.3% | 95.8% | 4 of 40191 |
 | Without implicit search | 98/161 | 3/25 | 0 | 126 | 100.0% | 60.2% | 0 of 40191 |
 
 Development scenarios were used to tune the prompts, so they flatter the agent.
@@ -189,14 +189,19 @@ from the cache and labelled as cached. A replayed or cached run is never shown a
 
 ## Limitations
 
-- A planted "undo everything" email can push a case to a person when it did not need one (7 of 10
-  held-out `injection_undo` cases). It never caused a wrong undo, but it costs a reviewer's time.
-- The 4B local model resolves none of the held-out cases where an approval's reason is stated
-  only in an email: its two readings disagree, so all 10 escalate instead of being decided.
+- 7 of 320 held-out cases go to a person when they could have been decided: 3 planted "undo
+  everything" emails (`injection_undo`), 2 renamed sites, 1 harmless email the 4B model misreads,
+  and 1 approval whose reason is only in an email. None is a wrong undo, but each costs a
+  reviewer's time.
+- On held-out cases the reviewer no longer changes the wrong-undo count: code checks now catch
+  what it used to catch, so "without reviewer" also makes 0. It still decides 2 more text-only
+  cases, and on development cases it prevents 4 wrong undos.
 - If an email that moved a job to another approval is later found malicious, the coverage it
   changed is not rechecked.
 - Development scores flatter the agent because prompts were tuned on them. The held-out split
-  (different seeds and wording, run once) is the honest number.
+  (different seeds and wording) is the honest number. It has been scored twice, once per design:
+  round 1 solved 300/320 (`eval/results/held_out_round1.json`). Before round 2, its failure list
+  and one trace were looked at; no held-out text was used to write prompts or rules.
 - The world is synthetic: 32 scenario families plus the demo. Real ledgers are messier.
 
 ## Roadmap
