@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff", "playwright"]
+dev = ["pytest", "ruff", "playwright", "pyttsx3"]
 
 [tool.setuptools.packages.find]
 where = ["backend"]

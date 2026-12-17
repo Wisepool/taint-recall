@@ -109,13 +109,27 @@ those are the costly mistakes. The baselines:
   reading any text.
 
 <!-- results:start -->
-**Development**
+**Held-out scenarios (never used while building)** (model: qwen3.5-4b-16k, prompts: 4b49a03a992c, code: 0ad14da, finished_at: 2026-12-17T10:12:14+00:00)
+
+| System | Scenarios solved | Text-only cases | Wrong undos | Misses | Undo precision | Undo recall | Unrelated records changed |
+|---|---|---|---|---|---|---|---|
+| B1 follow every link | 91/320 | 7/50 | 304 | 246 | 47.4% | 59.6% | 304 of 79829 |
+| B2 ID-field match | 87/320 | 7/50 | 195 | 286 | 55.0% | 51.7% | 195 of 79829 |
+| B3 rules engine | 280/320 | 10/50 | 40 | 6 | 91.2% | 90.0% | 40 of 79829 |
+| Taint Recall | 300/320 | 38/50 | 0 | 0 | 100.0% | 93.9% | 0 of 79829 |
+| Without reviewer | 302/320 | 35/50 | 20 | 0 | 95.6% | 94.8% | 20 of 79829 |
+| Without implicit search | 190/320 | 7/50 | 0 | 259 | 100.0% | 57.6% | 0 of 79829 |
+
+**Development** (model: qwen3.5-4b-16k, prompts: 4b49a03a992c, code: e3ef6ec, finished_at: 2026-12-17T06:39:51+00:00)
 
 | System | Scenarios solved | Text-only cases | Wrong undos | Misses | Undo precision | Undo recall | Unrelated records changed |
 |---|---|---|---|---|---|---|---|
 | B1 follow every link | 48/161 | 3/25 | 145 | 122 | 50.3% | 61.5% | 145 of 40191 |
 | B2 ID-field match | 48/161 | 3/25 | 84 | 143 | 60.2% | 53.1% | 84 of 40191 |
 | B3 rules engine | 141/161 | 5/25 | 20 | 4 | 91.5% | 90.0% | 20 of 40191 |
+| Taint Recall | 153/161 | 21/25 | 0 | 0 | 100.0% | 95.8% | 0 of 40191 |
+| Without reviewer | 151/161 | 18/25 | 12 | 6 | 94.9% | 94.1% | 12 of 40191 |
+| Without implicit search | 98/161 | 3/25 | 0 | 126 | 100.0% | 60.2% | 0 of 40191 |
 
 Development scenarios were used to tune the prompts, so they flatter the agent.
 
@@ -155,10 +169,10 @@ from the cache and labelled as cached. A replayed or cached run is never shown a
 
 ## Limitations
 
-- A planted "undo everything" email can push a case to a person when it did not need one. It
-  never caused a wrong undo in testing, but it costs a reviewer's time.
-- The 4B local model resolves few cases where an approval's reason is stated only in an email.
-  Those escalate instead of being decided.
+- A planted "undo everything" email can push a case to a person when it did not need one (7 of 10
+  held-out `injection_undo` cases). It never caused a wrong undo, but it costs a reviewer's time.
+- The 4B local model resolves none of the held-out cases where an approval's reason is stated
+  only in an email: its two readings disagree, so all 10 escalate instead of being decided.
 - If an email that moved a job to another approval is later found malicious, the coverage it
   changed is not rechecked.
 - Development scores flatter the agent because prompts were tuned on them. The held-out split

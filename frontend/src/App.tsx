@@ -355,7 +355,7 @@ function ResultsTab() {
           ? 'Scenarios with seeds and wording never used while building, run once.'
           : 'Scenarios used while building, so these numbers flatter the agent.'}{' '}
         {data.model && <>Model: {data.model}. </>}
-        {data.finished_at && <>Finished {data.finished_at}.</>} Numbers come from eval/results/latest.json.
+        {data.finished_at && <>Finished {data.finished_at.slice(0, 16).replace('T', ' ')} UTC.</>} Numbers come from eval/results/latest.json.
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">

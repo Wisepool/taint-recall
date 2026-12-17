@@ -1,14 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 162" width="640" height="162" role="img" aria-label="Scenarios solved (development set)" font-family="system-ui, sans-serif">
-<rect width="640" height="162" fill="#ffffff"/>
-<text x="0" y="22" font-size="15" font-weight="600" fill="#191919">Scenarios solved (development set)</text>
-<line x1="190" x2="190" y1="38" y2="150" stroke="#666666" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 264" width="640" height="264" role="img" aria-label="Scenarios solved (held-out set)" font-family="system-ui, sans-serif">
+<rect width="640" height="264" fill="#ffffff"/>
+<text x="0" y="22" font-size="15" font-weight="600" fill="#191919">Scenarios solved (held-out set)</text>
+<line x1="190" x2="190" y1="38" y2="252" stroke="#666666" stroke-width="1"/>
 <text x="180" y="60" font-size="13" fill="#191919" text-anchor="end">B1 follow every link</text>
-<path d="M190,48 h109.3 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-109.3 z" fill="#257de0"><title>B1 follow every link: 48/161</title></path>
-<text x="311.3" y="60" font-size="13" fill="#191919">48/161</text>
+<path d="M190,48 h104.1 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-104.1 z" fill="#257de0"><title>B1 follow every link: 91/320</title></path>
+<text x="306.1" y="60" font-size="13" fill="#191919">91/320</text>
 <text x="180" y="94" font-size="13" fill="#191919" text-anchor="end">B2 ID-field match</text>
-<path d="M190,82 h109.3 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-109.3 z" fill="#257de0"><title>B2 ID-field match: 48/161</title></path>
-<text x="311.3" y="94" font-size="13" fill="#191919">48/161</text>
+<path d="M190,82 h99.3 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-99.3 z" fill="#257de0"><title>B2 ID-field match: 87/320</title></path>
+<text x="301.3" y="94" font-size="13" fill="#191919">87/320</text>
 <text x="180" y="128" font-size="13" fill="#191919" text-anchor="end">B3 rules engine</text>
-<path d="M190,116 h328.8 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-328.8 z" fill="#257de0"><title>B3 rules engine: 141/161</title></path>
-<text x="530.8" y="128" font-size="13" fill="#191919">141/161</text>
+<path d="M190,116 h328.5 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-328.5 z" fill="#257de0"><title>B3 rules engine: 280/320</title></path>
+<text x="530.5" y="128" font-size="13" fill="#191919">280/320</text>
+<text x="180" y="162" font-size="13" fill="#191919" text-anchor="end">Taint Recall</text>
+<path d="M190,150 h352.2 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-352.2 z" fill="#257de0"><title>Taint Recall: 300/320</title></path>
+<text x="554.2" y="162" font-size="13" fill="#191919">300/320</text>
+<text x="180" y="196" font-size="13" fill="#191919" text-anchor="end">Without reviewer</text>
+<path d="M190,184 h354.6 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-354.6 z" fill="#257de0"><title>Without reviewer: 302/320</title></path>
+<text x="556.6" y="196" font-size="13" fill="#191919">302/320</text>
+<text x="180" y="230" font-size="13" fill="#191919" text-anchor="end">Without implicit search</text>
+<path d="M190,218 h221.6 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-221.6 z" fill="#257de0"><title>Without implicit search: 190/320</title></path>
+<text x="423.6" y="230" font-size="13" fill="#191919">190/320</text>
 </svg>
