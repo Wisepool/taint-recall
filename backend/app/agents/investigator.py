@@ -87,11 +87,13 @@ def investigate(
     event: ChangeEvent,
     *,
     reread: dict[str, str] | None = None,
+    rejected: str = "",
     extra: dict[str, Any] | None = None,
 ) -> AgentResult[Coverage]:
     """Find the approval covering the changed invoice, starting from its closest records.
 
     Pass reread, mapping message ids to text, to have those messages read again word for word.
+    Pass rejected, the reason a code check refused an earlier answer, to get one more attempt.
     """
     invoice = conn.execute("SELECT * FROM invoices WHERE id = ?", (event.record_id,)).fetchone()
     work_order = conn.execute(
@@ -107,6 +109,8 @@ def investigate(
     task = f"Which approval covers invoice {event.record_id}?\n" + json.dumps(
         records, ensure_ascii=False
     )
+    if rejected:
+        task += f"\nAn earlier answer was rejected because {rejected}. Check the records again."
     if reread:
         task += (
             "\nRead these messages word for word before you answer. For each, decide whether it "

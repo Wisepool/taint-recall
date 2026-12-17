@@ -234,6 +234,7 @@ def _read_evidence(
 ) -> tuple[Coverage | None, str, bool]:
     """Return the investigator's answer, any reason to doubt it, and if the strong model ran.
 
+    An answer that fails a code check gets one more attempt, told only which check failed.
     The reviewer reads every message about the job separately. If the two disagree, the
     investigator re-reads the messages once, without being told what the reviewer thought.
     """
@@ -242,11 +243,19 @@ def _read_evidence(
     used_strong = False
     readings: dict[str, Reading] | None = None
     reread: dict[str, str] | None = None
+    rejected = ""
     while True:
 
-        def run(model: str, reread: dict[str, str] | None = reread) -> AgentResult[Coverage]:
-            step("investigator", "Re-reading" if reread else "Reading the evidence", model=model)
-            return investigate(client, model, conn, event, reread=reread, extra=models.extra)
+        def run(
+            model: str, reread: dict[str, str] | None = reread, rejected: str = rejected
+        ) -> AgentResult[Coverage]:
+            note = (
+                "Trying again" if rejected else "Re-reading" if reread else "Reading the evidence"
+            )
+            step("investigator", note, model=model)
+            return investigate(
+                client, model, conn, event, reread=reread, rejected=rejected, extra=models.extra
+            )
 
         try:
             result, strong = run_cascade(
@@ -264,7 +273,10 @@ def _read_evidence(
         problem = check_coverage(conn, invoice_id, answer)
         if problem:
             step("verifier", "Answer rejected", problem=problem)
-            return None, problem, used_strong
+            if rejected:
+                return None, problem, used_strong
+            rejected = problem
+            continue
         if not models.review:
             return answer, "", used_strong
         if readings is None:

@@ -198,6 +198,26 @@ def test_a_disagreement_is_settled_only_by_an_unprompted_second_look():
     assert not result.doubt and wrong(scenario, decisions) == set()
 
 
+def test_a_rejected_answer_gets_one_more_attempt_told_only_the_failed_check():
+    scenario = SCENARIOS["unsigned_claim-4"]
+    reader = Reader(scenario)
+    right, asked = dict(reader._answer), []
+    moved_to = right["approval_with_message"]
+
+    class Corrects:
+        def complete(self, request):
+            if request.messages[0]["content"] == investigator.SYSTEM_PROMPT:
+                asked.append(request.messages[1]["content"])
+                first = {**right, "approval_without_message": moved_to}
+                reader._answer = first if len(asked) == 1 else right
+            return reader.complete(request)
+
+    _, result, decisions = run(scenario, Corrects())
+    assert len(asked) == 2 and "records alone do not support" in asked[1]
+    assert "must_" not in asked[1] and not result.doubt
+    assert wrong(scenario, decisions) == set()
+
+
 def test_untrustworthy_answers_are_rejected():
     scenario = SCENARIOS["reassigned_job-0"]
     moved_to = scenario.coverages[0][scenario.event.record_id]
