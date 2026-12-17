@@ -2,7 +2,7 @@
 
 **Undo only what a bad change actually touched.**
 
-[Live app](https://taint-recall.onrender.com) · [Demo video (2:49)](https://youtu.be/A2fXq2TXYJs) · [Architecture](docs/ARCHITECTURE.md) · [Architecture & setup summary (PDF)](docs/architecture-summary.pdf)
+[Live app](https://taint-recall.onrender.com) · [Demo video (2:45)](https://youtu.be/ltqTIltaF_U) · [Architecture](docs/ARCHITECTURE.md) · [Architecture & setup summary (PDF)](docs/architecture-summary.pdf)
 
 When a record turns out to be wrong (an invoice amount, a voided bill, an email that was
 malicious), finance teams have two bad options: roll back everything that links to it, or
