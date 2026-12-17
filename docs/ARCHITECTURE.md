@@ -51,14 +51,19 @@ flowchart TB
 1. The change is validated and written to the sandbox (`events.apply_event`). A snapshot of every
    record's hash is taken first.
 2. **Guard** (`injection.flag_injections`) lists messages that address an AI. They stay in the data
-   and are shown to people; nothing else treats them differently.
+   and are shown to people, but are never evidence: they are not given to the reviewer or the
+   basis reader, and if the investigator cites one, code drops the citation and falls back to
+   what the records alone support.
 3. **Scout** (`scout.gather`) collects candidate approvals: linked ones, plus unlinked spend caps
    with the same vendor, period and category. It also collects messages that mention the job.
 4. **Rules** (`conditions.find_failures`) run every exact check. Failures with one clear cause are
    decided here, with no model call.
 5. For a malicious email, the **basis reader** (`basis.py`) asks what each affected approval rested
    on. Messages are matched to approvals in code by vendor name, month and category. Two prompts
-   read independently; only signed, agreeing readings settle a case.
+   read independently. Code rejects a reading whose quote is not in the message, or that says
+   "rested on the fact" while its quote never mentions the fact. If the readings disagree, a third,
+   neutral reading settles the message only by siding with a reading code accepted. Only signed
+   messages count.
 6. For an invoice edit or void where coverage is unclear, the **investigator** (`investigator.py`)
    reads with tools and answers in a strict JSON shape: which approval covers the job, and which
    message, if any, changed that.
