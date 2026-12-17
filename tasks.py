@@ -1,4 +1,4 @@
-"""Project commands: python tasks.py [test|lint|secrets|eval|check]."""
+"""Project commands: python tasks.py [test|lint|secrets|eval|demo|check]."""
 
 import re
 import subprocess
@@ -46,6 +46,8 @@ def main() -> int:
         return max(command() for command in COMMANDS.values())
     if name == "eval":
         return subprocess.call(EVAL, cwd=ROOT)
+    if name == "demo":
+        return subprocess.call([sys.executable, "e2e/demo_check.py"], cwd=ROOT)
     if name not in COMMANDS:
         print(__doc__)
         return 2
