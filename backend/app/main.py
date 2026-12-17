@@ -11,4 +11,4 @@ try:
     live = client_from_settings(settings) if settings.llm_provider == "openai_compatible" else None
 except LLMError:
     live = None
-app = create_app(settings, live, CachingClient(Path(settings.llm_cache_dir), None))
+app = create_app(settings, live, CachingClient(Path(settings.replay_dir), None))

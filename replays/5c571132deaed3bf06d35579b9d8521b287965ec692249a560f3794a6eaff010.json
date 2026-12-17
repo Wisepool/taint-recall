@@ -1,0 +1,1 @@
+{"text": "{\"quote\": \"\", \"effect\": \"none\", \"other_place\": \"\"}", "tool_calls": [], "message": {"role": "assistant", "content": "{\"quote\": \"\", \"effect\": \"none\", \"other_place\": \"\"}"}, "input_tokens": 239, "output_tokens": 17, "created_at": "2026-12-16T14:52:56.245371+00:00", "source": "replay"}

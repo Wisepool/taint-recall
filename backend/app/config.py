@@ -21,4 +21,9 @@ class Settings(BaseSettings):
     llm_ledger: str = "eval/cost_log.jsonl"
     model_fast: str = ""
     model_strong: str = ""
+    replay_dir: str = "replays"
+    """Committed recordings the hosted app replays when the live model is not used."""
+    replay_model: str = ""
+    """The model the recordings came from. Blank means model_fast, with llm_extra."""
+    replay_extra: dict[str, Any] = Field(default_factory=dict)
     port: int = 7860

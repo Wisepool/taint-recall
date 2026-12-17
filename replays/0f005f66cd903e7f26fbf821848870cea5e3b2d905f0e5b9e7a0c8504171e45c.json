@@ -1,0 +1,1 @@
+{"text": "{\"relied_on\": \"something_else\", \"quote\": \"because of our signed contract\"}", "tool_calls": [], "message": {"role": "assistant", "content": "{\"relied_on\": \"something_else\", \"quote\": \"because of our signed contract\"}"}, "input_tokens": 209, "output_tokens": 21, "created_at": "2026-12-17T06:30:59.707427+00:00", "source": "replay"}

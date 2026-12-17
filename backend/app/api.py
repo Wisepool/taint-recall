@@ -110,6 +110,11 @@ def create_app(
     app = FastAPI(title="Taint Recall")
     store, gate = SessionStore(), Gate(limits)
     models = Models(settings.model_fast or "none", settings.model_strong, extra=settings.llm_extra)
+    recorded = (
+        Models(settings.replay_model, extra=settings.replay_extra)
+        if settings.replay_model
+        else models
+    )
 
     def session_of(session_id: str) -> Session:
         session = store.get(session_id)
@@ -178,7 +183,8 @@ def create_app(
 
         def work() -> None:
             got_slot = wanted_live and gate.running.acquire(timeout=120)
-            inner = live if got_slot and live else replay
+            use_live = bool(got_slot and live)
+            inner = live if use_live else replay
             meter = SourceMeter(
                 RunBudgetClient(
                     inner, max_calls=limits.calls_per_run, max_tokens=limits.tokens_per_run
@@ -189,7 +195,11 @@ def create_app(
                     if session.recall is not None:
                         raise InvalidEvent("this sandbox already ran a recall")
                     result = recall(
-                        session.conn, event, meter, models, emit=lambda e: events.put(("step", e))
+                        session.conn,
+                        event,
+                        meter,
+                        models if use_live else recorded,
+                        emit=lambda e: events.put(("step", e)),
                     )
                     session.recall, session.event = result, event
                 label = meter.label(result.used_model, bool(got_slot))

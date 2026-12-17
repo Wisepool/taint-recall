@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+.cache/
+.git/
+build/
+video/
+**/node_modules/
+frontend/dist/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+eval/cost_log.jsonl
+eval/results/*_runs.json
