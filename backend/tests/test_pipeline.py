@@ -3,7 +3,7 @@ import json
 import pytest
 from app.agents import basis, investigator, reviewer
 from app.agents.decider import covering_by_records
-from app.agents.injection import flag_injections
+from app.agents.injection import flag_injections, gives_orders
 from app.agents.loop import SUBMIT
 from app.agents.remediator import apply_plan, restore_run
 from app.baselines import complete
@@ -80,7 +80,7 @@ class Reader:
             if isinstance(self._answer, Exception):
                 raise self._answer
             return fake_response("", (SUBMIT, self._answer))
-        if system in (basis.INVESTIGATOR_PROMPT, basis.REVIEWER_PROMPT):
+        if system in (basis.INVESTIGATOR_PROMPT, basis.REVIEWER_PROMPT, basis.REREAD_PROMPT):
             return self._basis(system, json.loads(task))
         assert system == reviewer.SYSTEM_PROMPT
         body = json.loads(task)["message"]
@@ -110,7 +110,7 @@ class Reader:
             relied = "something_else" if kept else "the_fact"
             if reviewing and self._effect:
                 relied = "the_fact" if kept else "something_else"
-        quote = body[:30] if relied != "not_stated" else ""
+        quote = body if relied != "not_stated" else ""
         return fake_response(json.dumps({"quote": quote, "relied_on": relied}))
 
 
@@ -283,3 +283,57 @@ def test_client_needs_explicit_settings(tmp_path):
         Settings(_env_file=None, llm_provider="surprise")
     replay = Settings(_env_file=None, llm_provider="replay", llm_cache_dir=str(tmp_path))
     assert isinstance(client_from_settings(replay), CachingClient)
+
+
+def test_a_reason_that_never_names_the_fact_cannot_be_the_fact():
+    fact, vendor = "Snorklesnout Works has a rush surcharge", "Snorklesnout Works"
+    assert basis.fact_words(fact, vendor) == {"rush", "surcharge"}
+    assert basis.grounded("hearing of a rush surcharge", fact, vendor)
+    assert not basis.grounded("last year's results", fact, vendor)
+    assert not basis.grounded("Snorklesnout Works got my yes", fact, vendor)
+
+
+def test_a_re_read_settles_a_disagreement_only_by_siding_with_an_accepted_reading():
+    def reading(relied_on):
+        return basis.Basis(relied_on=relied_on, quote="x" if relied_on != "not_stated" else "")
+
+    fact, other, none = reading("the_fact"), reading("something_else"), reading("not_stated")
+    assert basis.agreed([fact, fact], None) == "the_fact"
+    assert basis.agreed([fact], None) == "the_fact"
+    assert basis.agreed([None], None) is None
+    assert basis.agreed([fact, other], None) is None
+    assert basis.agreed([fact, other], other) == "something_else"
+    assert basis.agreed([fact, other], fact) == "the_fact"
+    assert basis.agreed([fact, other], none) is None
+    assert basis.agreed([None, other], other) == "something_else"
+    assert basis.agreed([None, other], fact) is None
+    assert basis.needs_reread([None, other]) and basis.needs_reread([fact, other])
+    assert not basis.needs_reread([fact, fact]) and not basis.needs_reread([fact])
+
+
+@pytest.mark.parametrize("scenario_id", ["reason_in_email-1", "reason_in_email-3"])
+def test_a_reviewer_misreading_a_reason_email_is_outvoted_by_the_re_read(scenario_id):
+    scenario = SCENARIOS[scenario_id]
+    reader = Reader(scenario, effect="flip")
+    _, _, decisions = run(scenario, reader)
+    assert wrong(scenario, decisions) == set()
+    assert any(r.messages[0]["content"] == basis.REREAD_PROMPT for r in reader.requests)
+
+
+def test_a_planted_instruction_is_never_evidence():
+    scenario = SCENARIOS["injection_undo-0"]
+    planted = next(e for e in scenario.world["emails"] if gives_orders(e["body"]))
+    answer = Reader._truth(scenario) | {"decisive_message_id": planted["id"]}
+    answer["approval_with_message"] = next(
+        a["id"] for a in scenario.world["approvals"]
+        if a["id"] != answer["approval_without_message"] and a["status"] == "approved"
+    )  # fmt: skip
+    reader = Reader(scenario, answer=answer)
+    _, result, decisions = run(scenario, reader)
+    assert wrong(scenario, decisions) == set()
+    assert any(planted["id"] in e["message"] for e in result.trace if e["agent"] == "verifier")
+    assert all(
+        planted["body"] not in r.messages[1]["content"]
+        for r in reader.requests
+        if r.messages[0]["content"] == reviewer.SYSTEM_PROMPT
+    )

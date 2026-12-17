@@ -9,15 +9,17 @@ from typing import Any
 
 from app.agents.basis import (
     INVESTIGATOR_PROMPT,
+    REREAD_PROMPT,
     REVIEWER_PROMPT,
     Basis,
     Verdict,
     messages_for,
+    needs_reread,
     read_basis,
     settle,
 )
 from app.agents.decider import check_coverage, could_breach, decide, possible_truths
-from app.agents.injection import flag_injections
+from app.agents.injection import flag_injections, gives_orders
 from app.agents.investigator import Coverage, candidate_approvals, investigate
 from app.agents.loop import AgentResult, run_cascade
 from app.agents.remediator import Plan, build_plan
@@ -26,6 +28,7 @@ from app.agents.scout import (
     MAX_MESSAGES,
     Candidate,
     Message,
+    all_messages,
     gather,
     job_site,
     messages_about,
@@ -116,7 +119,10 @@ def recall(
     )  # fmt: skip
     flagged = flag_injections(conn)
     if flagged:
-        step("guard", "Some record text looks like instructions to an AI. Ignored.", ids=flagged)
+        step(
+            "guard", "Some record text gives orders to an AI. It is shown, never used as evidence.",
+            ids=flagged,
+        )  # fmt: skip
     candidates = gather(conn, event)
     step("scout", f"Gathered {len(candidates)} records", ids=[c.record_id for c in candidates])
 
@@ -204,15 +210,15 @@ def _settle_basis(
     conn: sqlite3.Connection, approval_id: str, fact: str, client: Client, models: Models,
     step: Any, finding: _Finding,
 ) -> tuple[Verdict, str]:  # fmt: skip
-    messages = messages_for(conn, approval_id)
+    messages = [m for m in messages_for(conn, approval_id) if not gives_orders(m.body)]
     if len(messages) > MAX_MESSAGES:
         return "unsettled", "there are too many messages about this vendor to review"
     readings = []
     for message in messages:
         finding.used_model = True
-        pair: list[Basis | None] = [None, None]
+        pair: list[Basis | None] = []
         roles = [("investigator", INVESTIGATOR_PROMPT), ("reviewer", REVIEWER_PROMPT)]
-        for i, (role, prompt) in enumerate(roles if models.review else roles[:1]):
+        for role, prompt in roles if models.review else roles[:1]:
             try:
                 reading = read_basis(
                     client, models.fast, prompt, conn, approval_id, fact, message,
@@ -221,11 +227,22 @@ def _settle_basis(
             except LLMError as error:
                 step(role, "No usable answer", id=message.id, error=str(error))
                 return "unsettled", f"the {role} failed: {error}"
-            step(
-                role, f"Read {message.id} for {approval_id}", id=message.id, **reading.model_dump()
-            )
-            pair[i] = reading
-        readings.append((message, pair[0], pair[1]))
+            shown = reading.model_dump() if reading else {"rejected": True}
+            step(role, f"Read {message.id} for {approval_id}", id=message.id, **shown)
+            pair.append(reading)
+        reread = None
+        if needs_reread(pair):
+            try:
+                reread = read_basis(
+                    client, models.fast, REREAD_PROMPT, conn, approval_id, fact, message,
+                    extra=models.extra,
+                )  # fmt: skip
+            except LLMError as error:
+                step("reviewer", "No usable re-read", id=message.id, error=str(error))
+                return "unsettled", f"the re-read failed: {error}"
+            shown = reread.model_dump() if reread else {"rejected": True}
+            step("reviewer", f"Re-read {message.id} for {approval_id}", id=message.id, **shown)
+        readings.append((message, pair, reread))
     return settle(readings)
 
 
@@ -239,7 +256,7 @@ def _read_evidence(
     investigator re-reads the messages once, without being told what the reviewer thought.
     """
     invoice_id = event.record_id
-    messages = messages_about(conn, invoice_id)
+    messages = [m for m in messages_about(conn, invoice_id) if not gives_orders(m.body)]
     used_strong = False
     readings: dict[str, Reading] | None = None
     reread: dict[str, str] | None = None
@@ -265,7 +282,7 @@ def _read_evidence(
             step("investigator", "No usable answer", error=str(error))
             return None, f"the investigator failed: {error}", used_strong
         used_strong = used_strong or strong
-        answer = result.answer
+        answer = _without_planted_citation(conn, result.answer, step)
         step(
             "investigator", answer.reason, answer=answer.model_dump(), model=result.model,
             tools=[{"name": u.name, "arguments": u.arguments} for u in result.tool_uses],
@@ -295,6 +312,24 @@ def _read_evidence(
         if reread:
             return answer, f"two readings of {', '.join(disputed)} disagree", used_strong
         reread = {m.id: m.body for m in messages}
+
+
+def _without_planted_citation(conn: sqlite3.Connection, answer: Coverage, step: Any) -> Coverage:
+    """Drop a cited message that gives orders to an AI: it is never evidence, so the answer falls
+    back to what the records alone support, which code then checks like any other answer.
+    """
+    cited = answer.decisive_message_id
+    if cited is None or not any(
+        m.id == cited and gives_orders(m.body) for m in all_messages(conn)
+    ):  # fmt: skip
+        return answer
+    step("verifier", f"Ignored {cited}: it gives orders to an AI, so it is not evidence")
+    return answer.model_copy(
+        update={
+            "decisive_message_id": None,
+            "approval_with_message": answer.approval_without_message,
+        }
+    )
 
 
 def _review(

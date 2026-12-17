@@ -5,6 +5,7 @@ The model says what a message would change. Whether the message is trusted is lo
 
 import sqlite3
 
+from app.agents.injection import gives_orders
 from app.agents.investigator import Coverage, candidate_approvals
 from app.baselines import Decisions, interventions
 from app.conditions import find_breaches, possible_approvals, with_dependents
@@ -31,11 +32,21 @@ def check_coverage(conn: sqlite3.Connection, invoice_id: str, answer: Coverage) 
         if answer.approval_with_message != without:
             return "the approval changed without a message to explain it"
         return ""
-    if answer.approval_with_message is None:
-        return "a decisive message was cited without saying what it changes"
     if _is_signed(conn, answer.decisive_message_id) is None:
         return f"{answer.decisive_message_id} is not a message"
+    if gives_orders(_body(conn, answer.decisive_message_id)):
+        return f"{answer.decisive_message_id} gives orders to an AI, so it is not evidence"
+    if answer.approval_with_message is None:
+        return "a decisive message was cited without saying what it changes"
     return ""
+
+
+def _body(conn: sqlite3.Connection, message_id: str) -> str:
+    row = conn.execute(
+        "SELECT body FROM emails WHERE id = ? UNION ALL SELECT body FROM vendor_notes WHERE id = ?",
+        (message_id, message_id),
+    ).fetchone()
+    return row[0] if row else ""
 
 
 def _is_signed(conn: sqlite3.Connection, message_id: str) -> bool | None:

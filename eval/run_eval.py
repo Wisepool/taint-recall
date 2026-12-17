@@ -223,7 +223,7 @@ def prompt_fingerprint() -> str:
     """Identify the exact prompts a result was measured with."""
     prompts = (
         investigator.SYSTEM_PROMPT, reviewer.SYSTEM_PROMPT, basis.INVESTIGATOR_PROMPT,
-        basis.REVIEWER_PROMPT,
+        basis.REVIEWER_PROMPT, basis.REREAD_PROMPT,
     )  # fmt: skip
     return hashlib.sha256("\0".join(prompts).encode()).hexdigest()[:12]
 
