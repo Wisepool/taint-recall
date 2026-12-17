@@ -116,7 +116,7 @@ def main() -> None:
 <p class="sub">Undo only what a bad change actually touched.
 Live app: <a href="https://taint-recall.onrender.com">taint-recall.onrender.com</a> ·
 Code: <a href="https://github.com/Wisepool/taint-recall">github.com/Wisepool/taint-recall</a> ·
-Video: <a href="https://youtu.be/t1vyVC-jFyw">youtu.be/t1vyVC-jFyw</a></p>
+Video: <a href="https://youtu.be/A2fXq2TXYJs">youtu.be/A2fXq2TXYJs</a></p>
 <div class="fig">{diagram}</div>
 <h2>Architecture</h2>
 {to_html(architecture)}
