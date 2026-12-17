@@ -274,7 +274,9 @@ def test_invalid_events_change_nothing():
     assert take_snapshot(conn) == before
 
 
-def test_client_needs_explicit_settings(tmp_path):
+def test_client_needs_explicit_settings(tmp_path, monkeypatch):
+    for name in ("LLM_PROVIDER", "LLM_BASE_URL", "LLM_CACHE_DIR"):
+        monkeypatch.delenv(name, raising=False)
     with pytest.raises(LLMError, match="LLM_PROVIDER"):
         client_from_settings(Settings(_env_file=None))
     with pytest.raises(LLMError, match="LLM_BASE_URL"):
