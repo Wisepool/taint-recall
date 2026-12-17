@@ -1,0 +1,6 @@
+{
+  "model": "qwen3.5-4b-16k",
+  "extra": {
+    "reasoning_effort": "none"
+  }
+}

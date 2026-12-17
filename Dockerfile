@@ -9,8 +9,7 @@ RUN npm run build
 
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    LLM_PROVIDER=replay REPLAY_MODEL=qwen3.5-4b-16k \
-    REPLAY_EXTRA='{"reasoning_effort": "none"}' PORT=7860
+    LLM_PROVIDER=replay PORT=7860
 WORKDIR /app
 COPY requirements.lock ./
 RUN pip install --no-cache-dir -r requirements.lock

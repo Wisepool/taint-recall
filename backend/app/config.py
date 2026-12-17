@@ -24,6 +24,6 @@ class Settings(BaseSettings):
     replay_dir: str = "replays"
     """Committed recordings the hosted app replays when the live model is not used."""
     replay_model: str = ""
-    """The model the recordings came from. Blank means model_fast, with llm_extra."""
+    """The model the recordings came from. Blank means replays/meta.json, else model_fast."""
     replay_extra: dict[str, Any] = Field(default_factory=dict)
     port: int = 7860

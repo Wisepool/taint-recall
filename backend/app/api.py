@@ -103,6 +103,17 @@ class PresetRequest(BaseModel):
     preset: str
 
 
+def _recorded_models(settings: Settings, models: Models) -> Models:
+    """The model the recordings came from: REPLAY_MODEL, else replays/meta.json, else the live one."""
+    if settings.replay_model:
+        return Models(settings.replay_model, extra=settings.replay_extra)
+    meta = ROOT / settings.replay_dir / "meta.json"
+    if meta.is_file():
+        data = json.loads(meta.read_text("utf-8"))
+        return Models(data["model"], extra=data.get("extra", {}))
+    return models
+
+
 def create_app(
     settings: Settings, live: Client | None, replay: Client, limits: Limits = Limits()
 ) -> FastAPI:
@@ -110,11 +121,7 @@ def create_app(
     app = FastAPI(title="Taint Recall")
     store, gate = SessionStore(), Gate(limits)
     models = Models(settings.model_fast or "none", settings.model_strong, extra=settings.llm_extra)
-    recorded = (
-        Models(settings.replay_model, extra=settings.replay_extra)
-        if settings.replay_model
-        else models
-    )
+    recorded = _recorded_models(settings, models)
 
     def session_of(session_id: str) -> Session:
         session = store.get(session_id)

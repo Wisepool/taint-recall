@@ -65,7 +65,9 @@ def main() -> int:
         print(f"{preset}: {copier.used - before} answers; {label}")
         if "records alone" in label:
             missing.append(preset)
-    print(f"{len(list(OUT.glob('*.json')))} recordings in replays/")
+    meta = {"model": settings.model_fast, "extra": settings.llm_extra}
+    (OUT / "meta.json").write_text(json.dumps(meta, indent=2) + "\n", "utf-8")
+    print(f"{len(list(OUT.glob('*.json'))) - 1} recordings in replays/, made by {meta['model']}")
     if missing:
         print("No recording for: " + ", ".join(missing))
     return 0

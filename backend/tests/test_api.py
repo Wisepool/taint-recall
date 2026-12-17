@@ -128,3 +128,19 @@ def test_without_a_model_every_run_is_replayed():
     _, events = run(client, sandbox(client))
     assert events["result"][0]["label"]["mode"] == "replay"
     assert client.get("/api/status").json()["live_model"] is None
+
+
+def test_committed_recordings_replay_without_settings():
+    """A fresh clone with no .env replays the demo from replays/, labelled as a recording."""
+    from pathlib import Path
+
+    from app.llm import CachingClient
+
+    replays = Path(__file__).parents[2] / "replays"
+    settings = Settings(_env_file=None)
+    client = TestClient(create_app(settings, None, CachingClient(replays, None)))
+    status, events = run(client, sandbox(client))
+    result = events["result"][0]
+    assert status == 200
+    assert result["label"]["text"].startswith("Recorded run from")
+    assert [c["record_id"] for c in result["plan"]["changes"]] == ["APR-B", "PAY-B"]
