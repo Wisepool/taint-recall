@@ -95,8 +95,7 @@ Taint Recall traces what a bad finance record really affected, undoes only that,
 hashes that nothing else changed. Demo: invoice INV-104 goes from $1,000 to $1,400.
 Live app: https://taint-recall.onrender.com
 Code: https://github.com/Wisepool/taint-recall
-Model: Qwen3.5 4B via
-Ollama. Voice: offline system text-to-speech. All data is fictional.
+Model: Qwen3.5 4B via Ollama. Voice: offline system text-to-speech. All data is fictional.
 
 Tags: AI agents, multi-agent, autonomous agents, tool use, finance, audit, rollback, LLM, Ollama,
 FastAPI, React
