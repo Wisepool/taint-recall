@@ -53,6 +53,13 @@ export default function App() {
     api.presets().then(setPresets).catch((e) => setError(e.message))
     api.status().then((s) => setLiveModel(s.live_model)).catch(() => setLiveModel(null))
     window.setCaption = setCaption
+    api
+      .open('demo_inv104-0')
+      .then((opened) => {
+        setSession(opened.session)
+        setEvent(opened.suggested_event)
+      })
+      .catch((e) => setError(e.message))
   }, [])
 
   const load = useCallback(async (id: string) => {
@@ -69,10 +76,6 @@ export default function App() {
       setError((e as Error).message)
     }
   }, [])
-
-  useEffect(() => {
-    load(preset)
-  }, [preset, load])
 
   const investigate = async () => {
     if (!event) return
@@ -137,7 +140,10 @@ export default function App() {
                 id="preset"
                 className="mb-1 w-full rounded px-2 py-1 text-sm ring-1 ring-stone-300"
                 value={preset}
-                onChange={(e) => setPreset(e.target.value)}
+                onChange={(e) => {
+                  setPreset(e.target.value)
+                  load(e.target.value)
+                }}
               >
                 {presets.map((p) => (
                   <option key={p.id} value={p.id}>{p.title}</option>

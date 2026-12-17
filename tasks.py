@@ -1,4 +1,4 @@
-"""Project commands: python tasks.py [test|lint|secrets|eval|demo|check]."""
+"""Project commands: python tasks.py [test|lint|weblint|secrets|eval|demo|check]."""
 
 import re
 import subprocess
@@ -32,9 +32,15 @@ def secrets() -> int:
     return int(bool(bad))
 
 
+def weblint() -> int:
+    """Lint the page's TypeScript with oxlint (needs `npm ci` in frontend/ once)."""
+    return subprocess.call("npx oxlint src", cwd=ROOT / "frontend", shell=True)
+
+
 COMMANDS = {
     "test": lambda: run("pytest", "-q"),
     "lint": lambda: run("ruff", "check", "."),
+    "weblint": weblint,
     "secrets": secrets,
 }
 EVAL = [sys.executable, "eval/run_eval.py"]

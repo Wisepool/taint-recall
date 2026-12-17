@@ -44,8 +44,10 @@ $env:LLM_PROVIDER="replay"; .venv\Scripts\python -m uvicorn app.main:app --app-d
 Open http://127.0.0.1:7860. On macOS or Linux, use `python3.12`, `.venv/bin/python` and
 `LLM_PROVIDER=replay` before the last command.
 
-Checks: `python tasks.py check` (tests, lint, secret scan), `python tasks.py demo` (drives the
-page in a headless browser; needs `python -m playwright install chromium` once).
+Checks: `python tasks.py check` (tests, Python and TypeScript lint, secret scan),
+`python tasks.py demo` (drives the page in a headless browser; needs
+`python -m playwright install chromium` once) and `python e2e/live_check.py` (the same against
+the live app, in a fresh browser).
 
 To use a live model, copy `.env.example` to `.env` and set an OpenAI-compatible endpoint. The
 results below used a local model through [Ollama](https://ollama.com):
@@ -69,6 +71,8 @@ flowchart LR
     RR -->|still unsure| X[Escalate to a person]
     P --> A[Apply in one transaction<br/>integrity proof + audit log]
 ```
+
+![Architecture: the model reads text, code decides](docs/diagram.svg)
 
 The rule that shapes everything: **the model reads text; code decides trust, matching,
 arithmetic and policy.**

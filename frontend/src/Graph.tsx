@@ -3,7 +3,7 @@
 import { Background, Controls, MarkerType, Position, ReactFlow, type Edge, type Node } from '@xyflow/react'
 import { useMemo } from 'react'
 import type { GraphNode, RecallResult } from './api'
-import { STATUS } from './parts'
+import { STATUS } from './status'
 
 const COLUMN: Record<string, number> = { EM: 0, NOTE: 0, WO: 0, PO: 0, INV: 1, MEM: 1, APR: 2, PAY: 3, BNK: 4 }
 const KIND: Record<string, string> = {
