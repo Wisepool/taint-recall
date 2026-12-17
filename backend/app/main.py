@@ -1,11 +1,14 @@
-"""FastAPI entry point."""
+"""FastAPI entry point: uvicorn app.main:app."""
 
-from fastapi import FastAPI
+from pathlib import Path
 
-app = FastAPI(title="Taint Recall")
+from app.api import create_app
+from app.config import Settings
+from app.llm import CachingClient, LLMError, client_from_settings
 
-
-@app.get("/healthz")
-def healthz() -> dict[str, str]:
-    """Report that the process is serving requests."""
-    return {"status": "ok"}
+settings = Settings()
+try:
+    live = client_from_settings(settings) if settings.llm_provider == "openai_compatible" else None
+except LLMError:
+    live = None
+app = create_app(settings, live, CachingClient(Path(settings.llm_cache_dir), None))

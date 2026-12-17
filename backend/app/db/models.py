@@ -104,8 +104,11 @@ CREATE TABLE snapshots (
 
 
 def connect(path: str = ":memory:") -> sqlite3.Connection:
-    """Open a database with foreign keys enforced and rows addressable by name."""
-    conn = sqlite3.connect(path)
+    """Open a database with foreign keys enforced and rows addressable by name.
+
+    The web app guards each connection with its own lock, so threads may share it.
+    """
+    conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
