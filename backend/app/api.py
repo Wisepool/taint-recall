@@ -54,8 +54,9 @@ class SourceMeter:
     def complete(self, request: LLMRequest) -> LLMResponse:
         response = self._inner.complete(request)
         self.sources.add(response.source)
-        if response.source != "live" and (not self.oldest or response.created_at < self.oldest):
-            self.oldest = response.created_at
+        when = response.created_at[:16].replace("T", " ") + " UTC"
+        if response.source != "live" and (not self.oldest or when < self.oldest):
+            self.oldest = when
         return response
 
     def label(self, used_model: bool, used_live: bool) -> dict[str, str]:
@@ -279,6 +280,10 @@ def create_app(
         def index() -> FileResponse:
             return FileResponse(STATIC / "index.html")
 
+        @app.get("/favicon.svg", include_in_schema=False)
+        def favicon() -> FileResponse:
+            return FileResponse(STATIC / "favicon.svg")
+
     return app
 
 
@@ -324,6 +329,10 @@ def _graph(conn: Any, result: Recall, decision_ids: set[str]) -> dict[str, Any]:
         for linked in json.loads(row["linked_ids"]):
             if row["id"] in ids or linked == source:
                 edges.add((linked, row["id"], "approved with"))
+    for candidate in result.candidates:
+        direct = any(e[:2] == (source, candidate.record_id) for e in edges)
+        if candidate.table == "approvals" and not direct:
+            edges.add((source, candidate.record_id, candidate.why))
     for row in conn.execute("SELECT id, approval_id, invoice_id FROM payments"):
         if row["id"] in ids:
             edges.add((row["approval_id"], row["id"], "pays under"))
