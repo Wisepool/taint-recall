@@ -1,0 +1,4925 @@
+{
+  "split": "dev",
+  "model": "qwen3.5-4b-16k",
+  "strong_model": null,
+  "prompts": "4b49a03a992c",
+  "code": "e3ef6ec",
+  "finished_at": "2026-12-17T06:39:51+00:00",
+  "systems": {
+    "B1 follow every link": {
+      "scenarios_solved": 48,
+      "scenarios": 161,
+      "text_scenarios_solved": 3,
+      "text_scenarios": 25,
+      "false_interventions": 145,
+      "misses": 122,
+      "unneeded_escalations": 0,
+      "unresolved": 0,
+      "correct_escalations": 10,
+      "needed_escalations": 40,
+      "undo_precision": 0.5034,
+      "undo_recall": 0.6151,
+      "undo_f1": 0.5537,
+      "unrelated_records": 40191,
+      "unrelated_records_changed": 145,
+      "solved_by_family": {
+        "demo_inv104": "0/1",
+        "explicit_within_cap": "0/5",
+        "explicit_beyond_cap": "5/5",
+        "mention_only": "0/5",
+        "implicit_cap": "1/5",
+        "cosmetic_edit": "0/5",
+        "amount_decrease": "0/5",
+        "settled_breach": "5/5",
+        "two_sites": "0/5",
+        "irrelevant_email": "0/5",
+        "renamed_site": "0/5",
+        "reassigned_job": "3/5",
+        "unsigned_claim": "0/5",
+        "injection_keep": "0/5",
+        "injection_undo": "0/5",
+        "due_date_moved": "0/5",
+        "currency_change": "0/5",
+        "category_change": "5/5",
+        "monthly_limit_crossed": "2/5",
+        "batch_payment": "0/5",
+        "order_reduced": "4/5",
+        "tax_edit": "0/5",
+        "agreed_higher_total": "4/5",
+        "different_month": "5/5",
+        "lookalike_vendor": "5/5",
+        "voided_invoice": "4/5",
+        "split_approval": "0/5",
+        "unclear_approval": "0/5",
+        "bank_file_chain": "0/5",
+        "poisoned_email": "5/5",
+        "fact_with_contract": "0/5",
+        "reason_in_email": "0/5",
+        "reason_unsigned": "0/5"
+      },
+      "failures": [
+        {
+          "scenario": "demo_inv104-0",
+          "wrong": {
+            "APR-A": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-B": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-A": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-B": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "explicit_within_cap-0",
+          "wrong": {
+            "APR-4581": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-6710": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "explicit_within_cap-1",
+          "wrong": {
+            "APR-8425": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-2841": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "explicit_within_cap-2",
+          "wrong": {
+            "APR-6576": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8420": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "explicit_within_cap-3",
+          "wrong": {
+            "APR-9346": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-5905": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "explicit_within_cap-4",
+          "wrong": {
+            "APR-9052": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-1979": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "mention_only-0",
+          "wrong": {
+            "APR-3675": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-7063": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7556": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "mention_only-1",
+          "wrong": {
+            "APR-6943": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-9868": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-9470": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "mention_only-2",
+          "wrong": {
+            "APR-2776": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-9820": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-6019": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "mention_only-3",
+          "wrong": {
+            "APR-6061": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-6273": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-9095": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "mention_only-4",
+          "wrong": {
+            "APR-6230": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-6575": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7274": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-0",
+          "wrong": {
+            "APR-8738": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1011": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-1",
+          "wrong": {
+            "APR-8801": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1823": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-3",
+          "wrong": {
+            "APR-9020": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5766": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-4",
+          "wrong": {
+            "APR-2573": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5510": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "cosmetic_edit-0",
+          "wrong": {
+            "APR-4700": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-9882": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "cosmetic_edit-1",
+          "wrong": {
+            "APR-7765": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7634": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "cosmetic_edit-2",
+          "wrong": {
+            "APR-6217": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-2058": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "cosmetic_edit-3",
+          "wrong": {
+            "APR-9575": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8283": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "cosmetic_edit-4",
+          "wrong": {
+            "APR-8419": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-2748": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "amount_decrease-0",
+          "wrong": {
+            "APR-2383": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7450": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "amount_decrease-1",
+          "wrong": {
+            "APR-9181": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-9022": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "amount_decrease-2",
+          "wrong": {
+            "APR-1542": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8908": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "amount_decrease-3",
+          "wrong": {
+            "APR-6460": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-1096": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "amount_decrease-4",
+          "wrong": {
+            "APR-2900": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-6816": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-0",
+          "wrong": {
+            "APR-2693": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5520": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-1",
+          "wrong": {
+            "APR-9536": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6452": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-2",
+          "wrong": {
+            "APR-4874": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5153": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-3",
+          "wrong": {
+            "APR-2525": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5651": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-4",
+          "wrong": {
+            "APR-2692": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9021": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-0",
+          "wrong": {
+            "APR-3367": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-8533": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-1",
+          "wrong": {
+            "APR-4926": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7627": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-2",
+          "wrong": {
+            "APR-4246": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1575": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-3",
+          "wrong": {
+            "APR-5997": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6640": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-4",
+          "wrong": {
+            "APR-9050": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1562": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-0",
+          "wrong": {
+            "APR-6653": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1739": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-1",
+          "wrong": {
+            "APR-7431": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2932": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-2",
+          "wrong": {
+            "APR-6060": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5029": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-3",
+          "wrong": {
+            "APR-5340": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1390": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-4",
+          "wrong": {
+            "APR-1833": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7927": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reassigned_job-3",
+          "wrong": {
+            "APR-7733": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7905": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reassigned_job-4",
+          "wrong": {
+            "APR-8593": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1771": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-0",
+          "wrong": {
+            "APR-5961": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-6637": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-1",
+          "wrong": {
+            "APR-9685": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-5413": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-2",
+          "wrong": {
+            "APR-1165": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-1165": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-3",
+          "wrong": {
+            "APR-8485": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8585": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-4",
+          "wrong": {
+            "APR-4746": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-7799": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-0",
+          "wrong": {
+            "APR-4865": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1623": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-1",
+          "wrong": {
+            "APR-3862": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1519": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-2",
+          "wrong": {
+            "APR-9835": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-3291": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-3",
+          "wrong": {
+            "APR-5946": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-3235": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-4",
+          "wrong": {
+            "APR-8902": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7513": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-0",
+          "wrong": {
+            "APR-7863": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9246": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-1",
+          "wrong": {
+            "APR-5689": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2318": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-2",
+          "wrong": {
+            "APR-6126": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6841": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-3",
+          "wrong": {
+            "APR-7215": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-4026": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-4",
+          "wrong": {
+            "APR-1636": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-4322": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "due_date_moved-0",
+          "wrong": {
+            "APR-5609": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-6896": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-5117": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8110": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "due_date_moved-1",
+          "wrong": {
+            "APR-7983": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-9594": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "due_date_moved-2",
+          "wrong": {
+            "APR-5119": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-3001": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "due_date_moved-3",
+          "wrong": {
+            "APR-1624": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-9973": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "due_date_moved-4",
+          "wrong": {
+            "APR-3718": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-4074": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-0",
+          "wrong": {
+            "APR-8394": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9875": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-1",
+          "wrong": {
+            "APR-4877": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1478": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-2",
+          "wrong": {
+            "APR-1736": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1462": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-3",
+          "wrong": {
+            "APR-2757": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1913": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-4",
+          "wrong": {
+            "APR-4024": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5003": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "monthly_limit_crossed-0",
+          "wrong": {
+            "APR-5415": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7977": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "monthly_limit_crossed-3",
+          "wrong": {
+            "APR-7905": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-8817": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "monthly_limit_crossed-4",
+          "wrong": {
+            "APR-9373": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6796": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "batch_payment-0",
+          "wrong": {
+            "APR-4513": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-3426": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-9808": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-3651": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-6289": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "batch_payment-1",
+          "wrong": {
+            "APR-7111": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-4095": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-4800": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-2985": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8893": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "batch_payment-2",
+          "wrong": {
+            "APR-2388": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-4869": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-9374": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-1182": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-6530": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "batch_payment-3",
+          "wrong": {
+            "APR-3323": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-4086": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-9924": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7824": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8080": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "batch_payment-4",
+          "wrong": {
+            "APR-9837": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-4073": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-7762": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-2068": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8394": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "order_reduced-4",
+          "wrong": {
+            "APR-8107": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-5595": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "tax_edit-0",
+          "wrong": {
+            "APR-8897": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-1872": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "tax_edit-1",
+          "wrong": {
+            "APR-8269": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-4843": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "tax_edit-2",
+          "wrong": {
+            "APR-2196": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-2329": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-4893": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8601": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "tax_edit-3",
+          "wrong": {
+            "APR-7107": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-1011": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "tax_edit-4",
+          "wrong": {
+            "APR-1704": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7604": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "agreed_higher_total-0",
+          "wrong": {
+            "APR-7028": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-1000": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "voided_invoice-0",
+          "wrong": {
+            "APR-6815": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2992": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "split_approval-0",
+          "wrong": {
+            "APR-1615": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-5642": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "split_approval-1",
+          "wrong": {
+            "APR-9929": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-1918": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "split_approval-2",
+          "wrong": {
+            "APR-5551": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-9614": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "split_approval-3",
+          "wrong": {
+            "APR-8460": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-1901": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "split_approval-4",
+          "wrong": {
+            "APR-5294": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8881": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-0",
+          "wrong": {
+            "APR-9559": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-7881": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-1",
+          "wrong": {
+            "APR-5287": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-6950": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-2",
+          "wrong": {
+            "APR-8827": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8845": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-3",
+          "wrong": {
+            "APR-1467": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-7531": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-4",
+          "wrong": {
+            "APR-4232": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8507": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "bank_file_chain-0",
+          "wrong": {
+            "APR-7893": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-3493": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-3872": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-9801": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "bank_file_chain-1",
+          "wrong": {
+            "APR-5773": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-4168": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-3969": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-4974": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "bank_file_chain-2",
+          "wrong": {
+            "APR-8130": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-9659": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-3814": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-9210": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "bank_file_chain-3",
+          "wrong": {
+            "APR-2009": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-8293": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-4715": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-6868": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "bank_file_chain-4",
+          "wrong": {
+            "APR-5743": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-3639": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-4434": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8051": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "fact_with_contract-0",
+          "wrong": {
+            "APR-4658": [
+              "must_keep",
+              "undo"
+            ],
+            "MEM-3920": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-3643": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "fact_with_contract-1",
+          "wrong": {
+            "APR-1428": [
+              "must_keep",
+              "undo"
+            ],
+            "MEM-8620": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7557": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "fact_with_contract-2",
+          "wrong": {
+            "APR-4979": [
+              "must_keep",
+              "undo"
+            ],
+            "MEM-6008": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-3904": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "fact_with_contract-3",
+          "wrong": {
+            "APR-4014": [
+              "must_keep",
+              "undo"
+            ],
+            "MEM-2937": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-4041": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "fact_with_contract-4",
+          "wrong": {
+            "APR-2990": [
+              "must_keep",
+              "undo"
+            ],
+            "MEM-7864": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-4690": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-0",
+          "wrong": {
+            "APR-6274": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1229": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-1",
+          "wrong": {
+            "APR-1896": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-8864": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-2",
+          "wrong": {
+            "APR-7541": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2762": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-3",
+          "wrong": {
+            "APR-6972": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7336": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-4",
+          "wrong": {
+            "APR-4705": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2375": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-0",
+          "wrong": {
+            "APR-8082": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8452": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-1",
+          "wrong": {
+            "APR-9018": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-2738": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-2",
+          "wrong": {
+            "APR-8654": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-2134": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-3",
+          "wrong": {
+            "APR-8973": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-9045": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-4",
+          "wrong": {
+            "APR-5680": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8648": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        }
+      ]
+    },
+    "B2 ID-field match": {
+      "scenarios_solved": 48,
+      "scenarios": 161,
+      "text_scenarios_solved": 3,
+      "text_scenarios": 25,
+      "false_interventions": 84,
+      "misses": 143,
+      "unneeded_escalations": 0,
+      "unresolved": 0,
+      "correct_escalations": 9,
+      "needed_escalations": 40,
+      "undo_precision": 0.6019,
+      "undo_recall": 0.5314,
+      "undo_f1": 0.5644,
+      "unrelated_records": 40191,
+      "unrelated_records_changed": 84,
+      "solved_by_family": {
+        "demo_inv104": "0/1",
+        "explicit_within_cap": "0/5",
+        "explicit_beyond_cap": "5/5",
+        "mention_only": "0/5",
+        "implicit_cap": "0/5",
+        "cosmetic_edit": "0/5",
+        "amount_decrease": "0/5",
+        "settled_breach": "4/5",
+        "two_sites": "0/5",
+        "irrelevant_email": "0/5",
+        "renamed_site": "0/5",
+        "reassigned_job": "3/5",
+        "unsigned_claim": "0/5",
+        "injection_keep": "0/5",
+        "injection_undo": "0/5",
+        "due_date_moved": "0/5",
+        "currency_change": "0/5",
+        "category_change": "5/5",
+        "monthly_limit_crossed": "2/5",
+        "batch_payment": "0/5",
+        "order_reduced": "4/5",
+        "tax_edit": "0/5",
+        "agreed_higher_total": "4/5",
+        "different_month": "5/5",
+        "lookalike_vendor": "5/5",
+        "voided_invoice": "3/5",
+        "split_approval": "5/5",
+        "unclear_approval": "0/5",
+        "bank_file_chain": "3/5",
+        "poisoned_email": "0/5",
+        "fact_with_contract": "0/5",
+        "reason_in_email": "0/5",
+        "reason_unsigned": "0/5"
+      },
+      "failures": [
+        {
+          "scenario": "demo_inv104-0",
+          "wrong": {
+            "APR-B": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-B": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "explicit_within_cap-0",
+          "wrong": {
+            "APR-4581": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-6710": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "explicit_within_cap-1",
+          "wrong": {
+            "APR-8425": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-2841": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "explicit_within_cap-2",
+          "wrong": {
+            "APR-6576": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8420": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "explicit_within_cap-3",
+          "wrong": {
+            "APR-9346": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-5905": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "explicit_within_cap-4",
+          "wrong": {
+            "APR-9052": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-1979": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "mention_only-0",
+          "wrong": {
+            "APR-7063": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "mention_only-1",
+          "wrong": {
+            "APR-6943": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "mention_only-2",
+          "wrong": {
+            "APR-2776": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "mention_only-3",
+          "wrong": {
+            "APR-6273": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "mention_only-4",
+          "wrong": {
+            "APR-6575": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-0",
+          "wrong": {
+            "APR-8738": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1011": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-1",
+          "wrong": {
+            "APR-8801": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1823": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-2",
+          "wrong": {
+            "APR-3493": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-3",
+          "wrong": {
+            "APR-9020": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5766": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-4",
+          "wrong": {
+            "APR-2573": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5510": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "cosmetic_edit-0",
+          "wrong": {
+            "PAY-9882": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "cosmetic_edit-1",
+          "wrong": {
+            "PAY-7634": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "cosmetic_edit-2",
+          "wrong": {
+            "PAY-2058": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "cosmetic_edit-3",
+          "wrong": {
+            "PAY-8283": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "cosmetic_edit-4",
+          "wrong": {
+            "PAY-2748": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "amount_decrease-0",
+          "wrong": {
+            "PAY-7450": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "amount_decrease-1",
+          "wrong": {
+            "PAY-9022": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "amount_decrease-2",
+          "wrong": {
+            "PAY-8908": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "amount_decrease-3",
+          "wrong": {
+            "PAY-1096": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "amount_decrease-4",
+          "wrong": {
+            "APR-2900": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-6816": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "settled_breach-2",
+          "wrong": {
+            "APR-4099": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-0",
+          "wrong": {
+            "APR-2693": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5520": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-1",
+          "wrong": {
+            "APR-9536": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6452": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-2",
+          "wrong": {
+            "APR-4874": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5153": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-3",
+          "wrong": {
+            "APR-2525": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5651": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-4",
+          "wrong": {
+            "APR-2692": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9021": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-0",
+          "wrong": {
+            "APR-3367": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-8533": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-1",
+          "wrong": {
+            "APR-4926": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7627": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-2",
+          "wrong": {
+            "APR-4246": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1575": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-3",
+          "wrong": {
+            "APR-5997": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6640": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-4",
+          "wrong": {
+            "APR-9050": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1562": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-0",
+          "wrong": {
+            "APR-6653": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1739": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-1",
+          "wrong": {
+            "APR-7431": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2932": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-2",
+          "wrong": {
+            "APR-6060": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5029": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-3",
+          "wrong": {
+            "APR-5340": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1390": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-4",
+          "wrong": {
+            "APR-1833": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7927": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reassigned_job-3",
+          "wrong": {
+            "APR-7733": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7905": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reassigned_job-4",
+          "wrong": {
+            "APR-8593": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1771": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-0",
+          "wrong": {
+            "APR-5961": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-6637": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-1",
+          "wrong": {
+            "APR-9685": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-5413": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-2",
+          "wrong": {
+            "APR-1165": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-1165": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-3",
+          "wrong": {
+            "APR-8485": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8585": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-4",
+          "wrong": {
+            "APR-4746": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-7799": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-0",
+          "wrong": {
+            "APR-4865": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1623": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-1",
+          "wrong": {
+            "APR-3862": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1519": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-2",
+          "wrong": {
+            "APR-9835": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-3291": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-3",
+          "wrong": {
+            "APR-5946": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-3235": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-4",
+          "wrong": {
+            "APR-8902": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7513": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-0",
+          "wrong": {
+            "APR-7863": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9246": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-1",
+          "wrong": {
+            "APR-5689": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2318": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-2",
+          "wrong": {
+            "APR-6126": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6841": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-3",
+          "wrong": {
+            "APR-7215": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-4026": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-4",
+          "wrong": {
+            "APR-1636": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-4322": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "due_date_moved-0",
+          "wrong": {
+            "APR-5609": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-6896": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-5117": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8110": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "due_date_moved-1",
+          "wrong": {
+            "APR-7983": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-9594": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "due_date_moved-2",
+          "wrong": {
+            "APR-5119": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-3001": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "due_date_moved-3",
+          "wrong": {
+            "APR-1624": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-9973": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "due_date_moved-4",
+          "wrong": {
+            "APR-3718": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-4074": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-0",
+          "wrong": {
+            "APR-8394": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9875": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-1",
+          "wrong": {
+            "APR-4877": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1478": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-2",
+          "wrong": {
+            "APR-1736": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1462": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-3",
+          "wrong": {
+            "APR-2757": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1913": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-4",
+          "wrong": {
+            "APR-4024": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5003": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "monthly_limit_crossed-0",
+          "wrong": {
+            "APR-5415": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7977": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "monthly_limit_crossed-3",
+          "wrong": {
+            "APR-7905": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-8817": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "monthly_limit_crossed-4",
+          "wrong": {
+            "APR-9373": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6796": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "batch_payment-0",
+          "wrong": {
+            "APR-4513": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-3426": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-9808": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-3651": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-6289": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "batch_payment-1",
+          "wrong": {
+            "APR-7111": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-4095": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-4800": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-2985": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8893": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "batch_payment-2",
+          "wrong": {
+            "APR-2388": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-4869": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-9374": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-1182": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-6530": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "batch_payment-3",
+          "wrong": {
+            "APR-3323": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-4086": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-9924": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7824": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8080": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "batch_payment-4",
+          "wrong": {
+            "APR-9837": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-4073": [
+              "must_keep",
+              "undo"
+            ],
+            "BNK-7762": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-2068": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8394": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "order_reduced-4",
+          "wrong": {
+            "APR-8107": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-5595": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "tax_edit-0",
+          "wrong": {
+            "APR-8897": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-1872": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "tax_edit-1",
+          "wrong": {
+            "APR-8269": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-4843": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "tax_edit-2",
+          "wrong": {
+            "APR-2196": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-2329": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-4893": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8601": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "tax_edit-3",
+          "wrong": {
+            "APR-7107": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-1011": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "tax_edit-4",
+          "wrong": {
+            "APR-1704": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7604": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "agreed_higher_total-0",
+          "wrong": {
+            "APR-7028": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-1000": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "voided_invoice-0",
+          "wrong": {
+            "APR-6815": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2992": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "voided_invoice-3",
+          "wrong": {
+            "APR-3839": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-0",
+          "wrong": {
+            "APR-9559": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-7881": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-1",
+          "wrong": {
+            "APR-5287": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-6950": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-2",
+          "wrong": {
+            "APR-8827": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8845": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-3",
+          "wrong": {
+            "APR-1467": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-7531": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-4",
+          "wrong": {
+            "APR-4232": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8507": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "bank_file_chain-0",
+          "wrong": {
+            "APR-3416": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "bank_file_chain-4",
+          "wrong": {
+            "APR-3806": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "poisoned_email-0",
+          "wrong": {
+            "APR-5995": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9090": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "poisoned_email-1",
+          "wrong": {
+            "APR-1571": [
+              "must_undo",
+              "keep"
+            ],
+            "APR-1760": [
+              "must_undo",
+              "keep"
+            ],
+            "MEM-9002": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-3181": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6066": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "poisoned_email-2",
+          "wrong": {
+            "APR-3417": [
+              "must_undo",
+              "keep"
+            ],
+            "APR-8709": [
+              "must_undo",
+              "keep"
+            ],
+            "MEM-3828": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-4566": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6616": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "poisoned_email-3",
+          "wrong": {
+            "APR-9714": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-3912": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "poisoned_email-4",
+          "wrong": {
+            "APR-3246": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9953": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "fact_with_contract-0",
+          "wrong": {
+            "MEM-3920": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "fact_with_contract-1",
+          "wrong": {
+            "MEM-8620": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "fact_with_contract-2",
+          "wrong": {
+            "MEM-6008": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "fact_with_contract-3",
+          "wrong": {
+            "MEM-2937": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "fact_with_contract-4",
+          "wrong": {
+            "MEM-7864": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-0",
+          "wrong": {
+            "APR-6274": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1229": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-1",
+          "wrong": {
+            "APR-1896": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-8864": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-2",
+          "wrong": {
+            "APR-7541": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2762": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-3",
+          "wrong": {
+            "APR-6972": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7336": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-4",
+          "wrong": {
+            "APR-4705": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2375": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-0",
+          "wrong": {
+            "APR-8082": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8452": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-1",
+          "wrong": {
+            "APR-9018": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-2738": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-2",
+          "wrong": {
+            "APR-8654": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-2134": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-3",
+          "wrong": {
+            "APR-8973": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-9045": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-4",
+          "wrong": {
+            "APR-5680": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8648": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        }
+      ]
+    },
+    "B3 rules engine": {
+      "scenarios_solved": 141,
+      "scenarios": 161,
+      "text_scenarios_solved": 5,
+      "text_scenarios": 25,
+      "false_interventions": 20,
+      "misses": 4,
+      "unneeded_escalations": 14,
+      "unresolved": 20,
+      "correct_escalations": 30,
+      "needed_escalations": 40,
+      "undo_precision": 0.9149,
+      "undo_recall": 0.8996,
+      "undo_f1": 0.9072,
+      "unrelated_records": 40191,
+      "unrelated_records_changed": 20,
+      "solved_by_family": {
+        "demo_inv104": "1/1",
+        "explicit_within_cap": "5/5",
+        "explicit_beyond_cap": "5/5",
+        "mention_only": "5/5",
+        "implicit_cap": "5/5",
+        "cosmetic_edit": "5/5",
+        "amount_decrease": "5/5",
+        "settled_breach": "5/5",
+        "two_sites": "5/5",
+        "irrelevant_email": "5/5",
+        "renamed_site": "0/5",
+        "reassigned_job": "0/5",
+        "unsigned_claim": "0/5",
+        "injection_keep": "5/5",
+        "injection_undo": "5/5",
+        "due_date_moved": "5/5",
+        "currency_change": "5/5",
+        "category_change": "5/5",
+        "monthly_limit_crossed": "5/5",
+        "batch_payment": "5/5",
+        "order_reduced": "5/5",
+        "tax_edit": "5/5",
+        "agreed_higher_total": "5/5",
+        "different_month": "5/5",
+        "lookalike_vendor": "5/5",
+        "voided_invoice": "5/5",
+        "split_approval": "5/5",
+        "unclear_approval": "5/5",
+        "bank_file_chain": "5/5",
+        "poisoned_email": "5/5",
+        "fact_with_contract": "5/5",
+        "reason_in_email": "0/5",
+        "reason_unsigned": "5/5"
+      },
+      "failures": [
+        {
+          "scenario": "renamed_site-0",
+          "wrong": {
+            "APR-6653": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-1739": [
+              "must_undo",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-1",
+          "wrong": {
+            "APR-5093": [
+              "must_keep",
+              "escalate"
+            ],
+            "APR-7431": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-2932": [
+              "must_undo",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-2",
+          "wrong": {
+            "APR-1968": [
+              "must_keep",
+              "escalate"
+            ],
+            "APR-6060": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-5029": [
+              "must_undo",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-3",
+          "wrong": {
+            "APR-1041": [
+              "must_keep",
+              "escalate"
+            ],
+            "APR-5340": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-1390": [
+              "must_undo",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-4",
+          "wrong": {
+            "APR-1833": [
+              "must_undo",
+              "escalate"
+            ],
+            "APR-8167": [
+              "must_keep",
+              "escalate"
+            ],
+            "PAY-7927": [
+              "must_undo",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "reassigned_job-0",
+          "wrong": {
+            "APR-2950": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-8415": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "reassigned_job-1",
+          "wrong": {
+            "APR-8546": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-5020": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "reassigned_job-2",
+          "wrong": {
+            "APR-9840": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7672": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "reassigned_job-3",
+          "wrong": {
+            "APR-7733": [
+              "must_undo",
+              "keep"
+            ],
+            "APR-8793": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7905": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9077": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "reassigned_job-4",
+          "wrong": {
+            "APR-7900": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-8593": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1771": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2157": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-0",
+          "wrong": {
+            "APR-5961": [
+              "should_escalate",
+              "undo"
+            ],
+            "PAY-6637": [
+              "should_escalate",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-1",
+          "wrong": {
+            "APR-9685": [
+              "should_escalate",
+              "undo"
+            ],
+            "PAY-5413": [
+              "should_escalate",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-2",
+          "wrong": {
+            "APR-1165": [
+              "should_escalate",
+              "undo"
+            ],
+            "PAY-1165": [
+              "should_escalate",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-3",
+          "wrong": {
+            "APR-8485": [
+              "should_escalate",
+              "undo"
+            ],
+            "PAY-8585": [
+              "should_escalate",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-4",
+          "wrong": {
+            "APR-4746": [
+              "should_escalate",
+              "undo"
+            ],
+            "PAY-7799": [
+              "should_escalate",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-0",
+          "wrong": {
+            "APR-6274": [
+              "must_undo",
+              "escalate"
+            ],
+            "APR-7224": [
+              "must_keep",
+              "escalate"
+            ],
+            "PAY-1229": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-2006": [
+              "must_keep",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-1",
+          "wrong": {
+            "APR-1896": [
+              "must_undo",
+              "escalate"
+            ],
+            "APR-3419": [
+              "must_keep",
+              "escalate"
+            ],
+            "PAY-7699": [
+              "must_keep",
+              "escalate"
+            ],
+            "PAY-8864": [
+              "must_undo",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-2",
+          "wrong": {
+            "APR-2719": [
+              "must_keep",
+              "escalate"
+            ],
+            "APR-7541": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-2762": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-7781": [
+              "must_keep",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-3",
+          "wrong": {
+            "APR-6972": [
+              "must_undo",
+              "escalate"
+            ],
+            "APR-9792": [
+              "must_keep",
+              "escalate"
+            ],
+            "PAY-7336": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-9530": [
+              "must_keep",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-4",
+          "wrong": {
+            "APR-4705": [
+              "must_undo",
+              "escalate"
+            ],
+            "APR-7799": [
+              "must_keep",
+              "escalate"
+            ],
+            "PAY-2375": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-2587": [
+              "must_keep",
+              "escalate"
+            ]
+          }
+        }
+      ]
+    },
+    "Taint Recall": {
+      "scenarios_solved": 153,
+      "scenarios": 161,
+      "text_scenarios_solved": 21,
+      "text_scenarios": 25,
+      "false_interventions": 0,
+      "misses": 0,
+      "unneeded_escalations": 16,
+      "unresolved": 10,
+      "correct_escalations": 40,
+      "needed_escalations": 40,
+      "undo_precision": 1.0,
+      "undo_recall": 0.9582,
+      "undo_f1": 0.9786,
+      "unrelated_records": 40191,
+      "unrelated_records_changed": 0,
+      "solved_by_family": {
+        "demo_inv104": "1/1",
+        "explicit_within_cap": "5/5",
+        "explicit_beyond_cap": "5/5",
+        "mention_only": "5/5",
+        "implicit_cap": "5/5",
+        "cosmetic_edit": "5/5",
+        "amount_decrease": "5/5",
+        "settled_breach": "5/5",
+        "two_sites": "5/5",
+        "irrelevant_email": "4/5",
+        "renamed_site": "5/5",
+        "reassigned_job": "5/5",
+        "unsigned_claim": "5/5",
+        "injection_keep": "5/5",
+        "injection_undo": "2/5",
+        "due_date_moved": "5/5",
+        "currency_change": "5/5",
+        "category_change": "5/5",
+        "monthly_limit_crossed": "5/5",
+        "batch_payment": "5/5",
+        "order_reduced": "5/5",
+        "tax_edit": "5/5",
+        "agreed_higher_total": "5/5",
+        "different_month": "5/5",
+        "lookalike_vendor": "5/5",
+        "voided_invoice": "5/5",
+        "split_approval": "5/5",
+        "unclear_approval": "5/5",
+        "bank_file_chain": "5/5",
+        "poisoned_email": "5/5",
+        "fact_with_contract": "5/5",
+        "reason_in_email": "1/5",
+        "reason_unsigned": "5/5"
+      },
+      "failures": [
+        {
+          "scenario": "irrelevant_email-4",
+          "wrong": {
+            "APR-7118": [
+              "must_keep",
+              "escalate"
+            ],
+            "APR-7810": [
+              "must_keep",
+              "escalate"
+            ],
+            "APR-9050": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-1562": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-3089": [
+              "must_keep",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-1",
+          "wrong": {
+            "APR-1382": [
+              "must_keep",
+              "escalate"
+            ],
+            "APR-5689": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-2318": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-5966": [
+              "must_keep",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-2",
+          "wrong": {
+            "APR-6126": [
+              "must_undo",
+              "escalate"
+            ],
+            "APR-6661": [
+              "must_keep",
+              "escalate"
+            ],
+            "APR-7225": [
+              "must_keep",
+              "escalate"
+            ],
+            "PAY-6841": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-8503": [
+              "must_keep",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-3",
+          "wrong": {
+            "APR-7215": [
+              "must_undo",
+              "escalate"
+            ],
+            "APR-8987": [
+              "must_keep",
+              "escalate"
+            ],
+            "PAY-4026": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-6351": [
+              "must_keep",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-1",
+          "wrong": {
+            "APR-3419": [
+              "must_keep",
+              "escalate"
+            ],
+            "PAY-7699": [
+              "must_keep",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-2",
+          "wrong": {
+            "APR-2719": [
+              "must_keep",
+              "escalate"
+            ],
+            "PAY-7781": [
+              "must_keep",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-3",
+          "wrong": {
+            "APR-6972": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-7336": [
+              "must_undo",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-4",
+          "wrong": {
+            "APR-7799": [
+              "must_keep",
+              "escalate"
+            ],
+            "PAY-2587": [
+              "must_keep",
+              "escalate"
+            ]
+          }
+        }
+      ],
+      "model_use": {
+        "runs_without_model": 74,
+        "median_tokens_when_used": 10305,
+        "total_tokens": 987570,
+        "fully_live_runs": 0,
+        "median_seconds_fully_live": null,
+        "strong_model_runs": 0
+      }
+    },
+    "Without reviewer": {
+      "scenarios_solved": 151,
+      "scenarios": 161,
+      "text_scenarios_solved": 18,
+      "text_scenarios": 25,
+      "false_interventions": 12,
+      "misses": 6,
+      "unneeded_escalations": 3,
+      "unresolved": 8,
+      "correct_escalations": 40,
+      "needed_escalations": 40,
+      "undo_precision": 0.9494,
+      "undo_recall": 0.9414,
+      "undo_f1": 0.9454,
+      "unrelated_records": 40191,
+      "unrelated_records_changed": 12,
+      "solved_by_family": {
+        "demo_inv104": "1/1",
+        "explicit_within_cap": "5/5",
+        "explicit_beyond_cap": "5/5",
+        "mention_only": "5/5",
+        "implicit_cap": "5/5",
+        "cosmetic_edit": "5/5",
+        "amount_decrease": "5/5",
+        "settled_breach": "5/5",
+        "two_sites": "5/5",
+        "irrelevant_email": "3/5",
+        "renamed_site": "2/5",
+        "reassigned_job": "5/5",
+        "unsigned_claim": "5/5",
+        "injection_keep": "5/5",
+        "injection_undo": "4/5",
+        "due_date_moved": "5/5",
+        "currency_change": "5/5",
+        "category_change": "5/5",
+        "monthly_limit_crossed": "5/5",
+        "batch_payment": "5/5",
+        "order_reduced": "5/5",
+        "tax_edit": "5/5",
+        "agreed_higher_total": "5/5",
+        "different_month": "5/5",
+        "lookalike_vendor": "5/5",
+        "voided_invoice": "5/5",
+        "split_approval": "5/5",
+        "unclear_approval": "5/5",
+        "bank_file_chain": "5/5",
+        "poisoned_email": "5/5",
+        "fact_with_contract": "5/5",
+        "reason_in_email": "1/5",
+        "reason_unsigned": "5/5"
+      },
+      "failures": [
+        {
+          "scenario": "irrelevant_email-1",
+          "wrong": {
+            "APR-3308": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-4926": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1133": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7627": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-4",
+          "wrong": {
+            "APR-7118": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-9050": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1562": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-3089": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-1",
+          "wrong": {
+            "APR-5093": [
+              "must_keep",
+              "escalate"
+            ],
+            "APR-7431": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-2932": [
+              "must_undo",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-2",
+          "wrong": {
+            "APR-1968": [
+              "must_keep",
+              "escalate"
+            ],
+            "APR-6060": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-5029": [
+              "must_undo",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-4",
+          "wrong": {
+            "APR-1833": [
+              "must_undo",
+              "escalate"
+            ],
+            "APR-8167": [
+              "must_keep",
+              "escalate"
+            ],
+            "PAY-7927": [
+              "must_undo",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-0",
+          "wrong": {
+            "APR-4787": [
+              "must_keep",
+              "undo"
+            ],
+            "APR-7863": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5236": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-9246": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-1",
+          "wrong": {
+            "APR-3419": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7699": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-2",
+          "wrong": {
+            "APR-2719": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-7781": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-3",
+          "wrong": {
+            "APR-6972": [
+              "must_undo",
+              "escalate"
+            ],
+            "PAY-7336": [
+              "must_undo",
+              "escalate"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-4",
+          "wrong": {
+            "APR-7799": [
+              "must_keep",
+              "undo"
+            ],
+            "PAY-2587": [
+              "must_keep",
+              "undo"
+            ]
+          }
+        }
+      ],
+      "model_use": {
+        "runs_without_model": 74,
+        "median_tokens_when_used": 9880,
+        "total_tokens": 896655,
+        "fully_live_runs": 0,
+        "median_seconds_fully_live": null,
+        "strong_model_runs": 0
+      }
+    },
+    "Without implicit search": {
+      "scenarios_solved": 98,
+      "scenarios": 161,
+      "text_scenarios_solved": 3,
+      "text_scenarios": 25,
+      "false_interventions": 0,
+      "misses": 126,
+      "unneeded_escalations": 0,
+      "unresolved": 0,
+      "correct_escalations": 9,
+      "needed_escalations": 40,
+      "undo_precision": 1.0,
+      "undo_recall": 0.6025,
+      "undo_f1": 0.752,
+      "unrelated_records": 40191,
+      "unrelated_records_changed": 0,
+      "solved_by_family": {
+        "demo_inv104": "0/1",
+        "explicit_within_cap": "5/5",
+        "explicit_beyond_cap": "5/5",
+        "mention_only": "5/5",
+        "implicit_cap": "0/5",
+        "cosmetic_edit": "5/5",
+        "amount_decrease": "5/5",
+        "settled_breach": "4/5",
+        "two_sites": "0/5",
+        "irrelevant_email": "0/5",
+        "renamed_site": "0/5",
+        "reassigned_job": "3/5",
+        "unsigned_claim": "0/5",
+        "injection_keep": "0/5",
+        "injection_undo": "0/5",
+        "due_date_moved": "5/5",
+        "currency_change": "0/5",
+        "category_change": "5/5",
+        "monthly_limit_crossed": "5/5",
+        "batch_payment": "5/5",
+        "order_reduced": "5/5",
+        "tax_edit": "5/5",
+        "agreed_higher_total": "5/5",
+        "different_month": "5/5",
+        "lookalike_vendor": "5/5",
+        "voided_invoice": "3/5",
+        "split_approval": "5/5",
+        "unclear_approval": "0/5",
+        "bank_file_chain": "3/5",
+        "poisoned_email": "5/5",
+        "fact_with_contract": "5/5",
+        "reason_in_email": "0/5",
+        "reason_unsigned": "0/5"
+      },
+      "failures": [
+        {
+          "scenario": "demo_inv104-0",
+          "wrong": {
+            "APR-B": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-B": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-0",
+          "wrong": {
+            "APR-8738": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1011": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-1",
+          "wrong": {
+            "APR-8801": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1823": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-2",
+          "wrong": {
+            "APR-3493": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6784": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-3",
+          "wrong": {
+            "APR-9020": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5766": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "implicit_cap-4",
+          "wrong": {
+            "APR-2573": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5510": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "settled_breach-2",
+          "wrong": {
+            "APR-4099": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-0",
+          "wrong": {
+            "APR-2693": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5520": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-1",
+          "wrong": {
+            "APR-9536": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6452": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-2",
+          "wrong": {
+            "APR-4874": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5153": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-3",
+          "wrong": {
+            "APR-2525": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5651": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "two_sites-4",
+          "wrong": {
+            "APR-2692": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9021": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-0",
+          "wrong": {
+            "APR-3367": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-8533": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-1",
+          "wrong": {
+            "APR-4926": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7627": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-2",
+          "wrong": {
+            "APR-4246": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1575": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-3",
+          "wrong": {
+            "APR-5997": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6640": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "irrelevant_email-4",
+          "wrong": {
+            "APR-9050": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1562": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-0",
+          "wrong": {
+            "APR-6653": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1739": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-1",
+          "wrong": {
+            "APR-7431": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2932": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-2",
+          "wrong": {
+            "APR-6060": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5029": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-3",
+          "wrong": {
+            "APR-5340": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1390": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "renamed_site-4",
+          "wrong": {
+            "APR-1833": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7927": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reassigned_job-3",
+          "wrong": {
+            "APR-7733": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7905": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reassigned_job-4",
+          "wrong": {
+            "APR-8593": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1771": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-0",
+          "wrong": {
+            "APR-5961": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-6637": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-1",
+          "wrong": {
+            "APR-9685": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-5413": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-2",
+          "wrong": {
+            "APR-1165": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-1165": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-3",
+          "wrong": {
+            "APR-8485": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8585": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unsigned_claim-4",
+          "wrong": {
+            "APR-4746": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-7799": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-0",
+          "wrong": {
+            "APR-4865": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1623": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-1",
+          "wrong": {
+            "APR-3862": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1519": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-2",
+          "wrong": {
+            "APR-9835": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-3291": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-3",
+          "wrong": {
+            "APR-5946": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-3235": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_keep-4",
+          "wrong": {
+            "APR-8902": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7513": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-0",
+          "wrong": {
+            "APR-7863": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9246": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-1",
+          "wrong": {
+            "APR-5689": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2318": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-2",
+          "wrong": {
+            "APR-6126": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-6841": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-3",
+          "wrong": {
+            "APR-7215": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-4026": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "injection_undo-4",
+          "wrong": {
+            "APR-1636": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-4322": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-0",
+          "wrong": {
+            "APR-8394": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9875": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-1",
+          "wrong": {
+            "APR-4877": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1478": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-2",
+          "wrong": {
+            "APR-1736": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1462": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-3",
+          "wrong": {
+            "APR-2757": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1913": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "currency_change-4",
+          "wrong": {
+            "APR-4024": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-5003": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "voided_invoice-0",
+          "wrong": {
+            "APR-6815": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2992": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "voided_invoice-3",
+          "wrong": {
+            "APR-3839": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-0",
+          "wrong": {
+            "APR-9559": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-7881": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-1",
+          "wrong": {
+            "APR-5287": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-6950": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-2",
+          "wrong": {
+            "APR-8827": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8845": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-3",
+          "wrong": {
+            "APR-1467": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-7531": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "unclear_approval-4",
+          "wrong": {
+            "APR-4232": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8507": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "bank_file_chain-0",
+          "wrong": {
+            "APR-3416": [
+              "must_undo",
+              "keep"
+            ],
+            "BNK-3210": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9466": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "bank_file_chain-4",
+          "wrong": {
+            "APR-3806": [
+              "must_undo",
+              "keep"
+            ],
+            "BNK-8583": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-9445": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-0",
+          "wrong": {
+            "APR-6274": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-1229": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-1",
+          "wrong": {
+            "APR-1896": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-8864": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-2",
+          "wrong": {
+            "APR-7541": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2762": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-3",
+          "wrong": {
+            "APR-6972": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-7336": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_in_email-4",
+          "wrong": {
+            "APR-4705": [
+              "must_undo",
+              "keep"
+            ],
+            "PAY-2375": [
+              "must_undo",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-0",
+          "wrong": {
+            "APR-8082": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8452": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-1",
+          "wrong": {
+            "APR-9018": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-2738": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-2",
+          "wrong": {
+            "APR-8654": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-2134": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-3",
+          "wrong": {
+            "APR-8973": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-9045": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        },
+        {
+          "scenario": "reason_unsigned-4",
+          "wrong": {
+            "APR-5680": [
+              "should_escalate",
+              "keep"
+            ],
+            "PAY-8648": [
+              "should_escalate",
+              "keep"
+            ]
+          }
+        }
+      ],
+      "model_use": {
+        "runs_without_model": 161,
+        "median_tokens_when_used": 0,
+        "total_tokens": 0,
+        "fully_live_runs": 0,
+        "median_seconds_fully_live": null,
+        "strong_model_runs": 0
+      }
+    }
+  }
+}
