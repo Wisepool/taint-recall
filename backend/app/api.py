@@ -2,6 +2,7 @@
 
 import json
 import queue
+import secrets
 import threading
 import time
 from collections import defaultdict, deque
@@ -10,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import structlog
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -31,6 +33,8 @@ RESULTS = ROOT / "eval" / "results" / "latest.json"
 STATIC = ROOT / "frontend" / "dist"
 EVENT = TypeAdapter(ChangeEvent)
 MAX_RECORDS = 300
+log = structlog.get_logger("taint_recall")
+"""One line per recall, apply and restore. Never logs record text, prompts or keys."""
 
 
 @dataclass(frozen=True)
@@ -192,11 +196,12 @@ def create_app(
             got_slot = wanted_live and gate.running.acquire(timeout=120)
             use_live = bool(got_slot and live)
             inner = live if use_live else replay
-            meter = SourceMeter(
-                RunBudgetClient(
-                    inner, max_calls=limits.calls_per_run, max_tokens=limits.tokens_per_run
-                )
+            budget = RunBudgetClient(
+                inner, max_calls=limits.calls_per_run, max_tokens=limits.tokens_per_run
             )
+            meter = SourceMeter(budget)
+            run_id, began = f"run-{secrets.token_hex(6)}", time.monotonic()
+            context = {"run_id": run_id, "change": event.kind, "record_id": event.record_id}
             try:
                 with session.lock:
                     if session.recall is not None:
@@ -208,13 +213,29 @@ def create_app(
                         models if use_live else recorded,
                         emit=lambda e: events.put(("step", e)),
                     )
-                    session.recall, session.event = result, event
+                    session.recall, session.event, session.run_id = result, event, run_id
                 label = meter.label(result.used_model, bool(got_slot))
                 if wanted_live and not got_slot:
                     label["text"] += " (the live model was busy)"
-                events.put(("result", _result(session, result, label)))
+                log.info(
+                    "recall",
+                    **context,
+                    mode=label["mode"],
+                    undo=len(result.plan.changes),
+                    escalate=len(result.plan.escalations),
+                    model_calls=budget.calls,
+                    tokens=budget.tokens,
+                    seconds=round(time.monotonic() - began, 2),
+                )
+                events.put(("result", {"run_id": run_id, **_result(session, result, label)}))
             except (InvalidEvent, LLMError) as error:
+                log.warning("recall_failed", **context, error=str(error))
                 events.put(("failed", {"error": str(error)}))
+            except Exception:
+                log.exception("recall_crashed", **context)
+                events.put(
+                    ("failed", {"error": f"internal error in {run_id}; no plan was applied"})
+                )
             finally:
                 if got_slot:
                     gate.running.release()
@@ -231,12 +252,15 @@ def create_app(
         with session.lock:
             if session.recall is None or session.applied:
                 raise HTTPException(409, "Run a recall first; each plan is applied once.")
-            session.run_id = f"run-{int(time.time())}"
             try:
                 proof = apply_plan(session.conn, session.run_id, session.recall.plan)
             except RemediationError as error:
+                log.warning("apply_failed", run_id=session.run_id, error=str(error))
                 raise HTTPException(409, str(error)) from None
             session.applied = True
+            log.info(
+                "apply", run_id=session.run_id, unchanged=proof.unchanged, unrelated=proof.unrelated
+            )
             return {"proof": _proof(proof), "audit_head": verify_chain(session.conn)}
 
     @app.post("/api/sessions/{session_id}/restore")
@@ -248,15 +272,23 @@ def create_app(
             try:
                 proof = restore_run(session.conn, session.run_id)
             except RemediationError as error:
+                log.warning("restore_failed", run_id=session.run_id, error=str(error))
                 raise HTTPException(409, str(error)) from None
             session.restored = True
+            log.info(
+                "restore",
+                run_id=session.run_id,
+                unchanged=proof.unchanged,
+                unrelated=proof.unrelated,
+            )
             return {"proof": _proof(proof), "audit_head": verify_chain(session.conn)}
 
     @app.get("/api/sessions/{session_id}/audit")
     def audit(session_id: str) -> dict[str, Any]:
         session = session_of(session_id)
         with session.lock:
-            entries = read_entries(session.conn, session.run_id) if session.run_id else []
+            done = session.applied
+            entries = read_entries(session.conn, session.run_id) if done else []
             return {"entries": entries, "head": verify_chain(session.conn)}
 
     @app.get("/api/sessions/{session_id}/compare")

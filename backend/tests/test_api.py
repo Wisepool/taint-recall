@@ -144,3 +144,18 @@ def test_committed_recordings_replay_without_settings():
     assert status == 200
     assert result["label"]["text"].startswith("Recorded run from")
     assert [c["record_id"] for c in result["plan"]["changes"]] == ["APR-B", "PAY-B"]
+
+
+def test_unexpected_error_becomes_a_failed_event(live, monkeypatch):
+    """A bug inside a recall reaches the page as a message, never as a silent or hung stream."""
+    import app.api
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(app.api, "recall", broken)
+    client = client_for(live)
+    status, events = run(client, sandbox(client))
+    assert status == 200
+    assert "result" not in events
+    assert "no plan was applied" in events["failed"][0]["error"]

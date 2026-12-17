@@ -93,6 +93,14 @@ search; see `eval/results/`.
 - A missing recording in replay mode is reported. The plan then rests on the records alone and is
   labelled that way.
 - Any doubt at any step ends in "ask a person", never in a guess.
+- An unexpected error inside a recall is logged with its trace and reaches the page as a message
+  naming the run; no plan is applied.
+
+## Logs
+
+The server writes one JSON line per recall, apply and restore, each with a `run_id`: the change,
+the mode (live, replay, cached or rules), how many records were undone or escalated, model calls,
+tokens and seconds. Logs never contain record text, prompts, replies or keys.
 
 ## Data model
 
